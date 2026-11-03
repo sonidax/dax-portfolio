@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+/* --------------------------------------------------
+   02 DESIGN SYSTEM: Section 2.6 Color Tokens
+   -------------------------------------------------- */
+@property --h { syntax: "<number>"; inherits: true; initial-value: 158; }
+
+:root {
+  --h: 158;                       /* Emerald, site base */
+  color-scheme: dark;
+
+  /* Fallback dark values */
+  --bg:          oklch(0.15  0.030 var(--h));
+  --surface:     oklch(0.21  0.050 var(--h));
+  --line:        oklch(0.32  0.055 var(--h));
+  --line-strong: oklch(0.55  0.060 var(--h));
+  --text:        oklch(0.96  0.012 var(--h));
+  --muted:       oklch(0.76  0.030 var(--h));
+  --accent:      oklch(0.80  0.170 var(--h));
+  --accent-ink:  oklch(0.18  0.045 var(--h));
+
+  /* Section 3: Type Scale Tokens */
+  --text-wordmark: clamp(4.5rem, 21vw, 22rem);
+  --leading-wordmark: 0.85;
+  --text-chapter: clamp(3rem, 9vw, 9rem);
+  --leading-chapter: 0.95;
+  --text-h2: clamp(2rem, 4.5vw, 4rem);
+  --leading-h2: 1.05;
+  --text-h3: clamp(1.375rem, 2.2vw, 2rem);
+  --leading-h3: 1.2;
+  --text-statement: clamp(1.375rem, 2.4vw, 2.25rem);
+  --leading-statement: 1.4;
+  --text-body: 1.125rem;
+  --leading-body: 1.6;
+  --text-ui: 0.9375rem;
+  --leading-ui: 1.3;
+  --text-small: 0.8125rem;
+  --leading-small: 1.4;
+
+  /* Section 4: Spacing & Radii */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --space-48: 192px;
+
+  --container-max: 1440px;
+  --side-margin: clamp(16px, 4vw, 64px);
+  --section-padding-mobile: 96px;
+  --section-padding-desktop: 192px;
+
+  --radius-button: 9999px;
+  --radius-input: 10px;
+  --radius-media: 16px;
+  --radius-full-bleed: 0px;
+
+  /* Section 5: Motion Tokens */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 150ms;
+  --t-base: 300ms;
+  --t-slow: 600ms;
+  --t-reveal: 900ms;
+}
+
+[data-world="ads"]   { --h: 272; }        /* Indigo  */
+[data-world="web"]   { --h: 158; }        /* Emerald */
+[data-world="cards"] { --h: 78;  }        /* Saffron */
+[data-world="lab"]   { --h: 215; }        /* Cyan    */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:          oklch(0.15  0.030 var(--h));
+  --surface:     oklch(0.21  0.050 var(--h));
+  --line:        oklch(0.32  0.055 var(--h));
+  --line-strong: oklch(0.55  0.060 var(--h));
+  --text:        oklch(0.96  0.012 var(--h));
+  --muted:       oklch(0.76  0.030 var(--h));
+  --accent:      oklch(0.80  0.170 var(--h));
+  --accent-ink:  oklch(0.18  0.045 var(--h));
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg:          oklch(0.975 0.016 var(--h));
+  --surface:     oklch(0.935 0.032 var(--h));
+  --line:        oklch(0.83  0.050 var(--h));
+  --line-strong: oklch(0.58  0.060 var(--h));
+  --text:        oklch(0.20  0.035 var(--h));
+  --muted:       oklch(0.45  0.040 var(--h));
+  --accent:      oklch(0.46  0.150 var(--h));
+  --accent-ink:  oklch(0.985 0.010 var(--h));
+}
+
+/* --------------------------------------------------
+   Tailwind Theme Mapping
+   -------------------------------------------------- */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+
+  --font-display: var(--font-display), Didot, "Bodoni 72", Georgia, serif;
+  --font-text: var(--font-text), Georgia, serif;
+
+  --text-wordmark: clamp(4.5rem, 21vw, 22rem);
+  --text-wordmark--line-height: 0.85;
+
+  --text-chapter: clamp(3rem, 9vw, 9rem);
+  --text-chapter--line-height: 0.95;
+
+  --text-h2: clamp(2rem, 4.5vw, 4rem);
+  --text-h2--line-height: 1.05;
+
+  --text-h3: clamp(1.375rem, 2.2vw, 2rem);
+  --text-h3--line-height: 1.2;
+
+  --text-statement: clamp(1.375rem, 2.4vw, 2.25rem);
+  --text-statement--line-height: 1.4;
+
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.6;
+
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.3;
+
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.4;
+
+  --radius-pill: 9999px;
+  --radius-input: 10px;
+  --radius-media: 16px;
+  --radius-full-bleed: 0px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 600ms;
+  --duration-reveal: 900ms;
+}
+
+/* --------------------------------------------------
+   Base Styles & Accessibility
+   -------------------------------------------------- */
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-text), Georgia, serif;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+h1,
+h2 {
+  font-family: var(--font-display), Didot, "Bodoni 72", Georgia, serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
