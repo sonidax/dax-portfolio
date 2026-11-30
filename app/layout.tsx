@@ -5,6 +5,7 @@ import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { Toast } from "@/components/ui/Toast";
 import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
+import { TransitionOverlay } from "@/components/layout/TransitionLink";
 
 const bodoniModa = Bodoni_Moda({
   variable: "--font-display",
@@ -59,6 +60,7 @@ export default function RootLayout({
           </main>
           <Footer />
           <Toast />
+          <TransitionOverlay />
         </SmoothScrollProvider>
       </body>
     </html>

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useRef, useSyncExternalStore } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { homeCopy } from "@/content/copy/home";
 import { featuredProjects, Project } from "@/content/projects";
 import { TextLink } from "@/components/ui/TextLink";
+import { TransitionLink } from "@/components/layout/TransitionLink";
 
 function subscribePointer(callback: () => void) {
   if (typeof window === "undefined") return () => {};
@@ -62,7 +62,7 @@ export function SelectedWork() {
           const numStr = String(idx + 1).padStart(2, "0");
 
           return (
-            <Link
+            <TransitionLink
               key={proj.slug}
               href={`/${proj.chapter}/${proj.slug}/`}
               role="listitem"
@@ -93,7 +93,7 @@ export function SelectedWork() {
                   {proj.year}
                 </span>
               </div>
-            </Link>
+            </TransitionLink>
           );
         })}
       </div>

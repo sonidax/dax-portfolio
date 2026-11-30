@@ -8,6 +8,7 @@ import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { MotionToggle } from "@/components/layout/MotionToggle";
 import { useSmoothScroll } from "@/components/layout/SmoothScrollProvider";
+import { TransitionLink } from "@/components/layout/TransitionLink";
 
 export interface MenuOverlayProps {
   isOpen: boolean;
@@ -139,13 +140,14 @@ export function MenuOverlay({ isOpen, onClose, triggerRef }: MenuOverlayProps) {
             <ul className="flex flex-col gap-2 pl-9 sm:pl-10 md:pl-12 list-none p-0 m-0 mt-1">
               {siteConfig.chapters.map((chap) => (
                 <li key={chap.slug}>
-                  <Link
-                    href={`/${chap.slug}`}
+                  <TransitionLink
+                    href={`/${chap.slug}/`}
+                    world={chap.world}
                     onClick={onClose}
                     className="inline-flex items-center min-h-[44px] text-body text-muted hover:text-text italic transition-colors duration-fast focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3"
                   >
                     {chap.title}
-                  </Link>
+                  </TransitionLink>
                 </li>
               ))}
             </ul>

@@ -4,7 +4,7 @@ import { homeCopy } from "@/content/copy/home";
 import { projectsByChapter } from "@/content/projects";
 import { SidewaysShowcase } from "@/components/media/SidewaysShowcase";
 import { VideoLoop } from "@/components/media/VideoLoop";
-import { TextLink } from "@/components/ui/TextLink";
+import { TransitionLink } from "@/components/layout/TransitionLink";
 
 export function ChapterAds() {
   const { chapterAds } = homeCopy;
@@ -74,9 +74,13 @@ export function ChapterAds() {
 
       {/* Chapter link */}
       <div className="flex items-center justify-start md:justify-end pt-4">
-        <TextLink href="/ai-ads/">
+        <TransitionLink
+          href="/ai-ads/"
+          world="ads"
+          className="inline-flex items-center text-text underline underline-offset-4 decoration-line-strong hover:decoration-text hover:decoration-2 transition-all duration-fast focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3"
+        >
           {chapterAds.link}
-        </TextLink>
+        </TransitionLink>
       </div>
     </section>
   );

@@ -3,7 +3,7 @@ import { projectsByChapter } from "@/content/projects";
 import { PhoneFrame } from "@/components/media/PhoneFrame";
 import { PlaceholderMedia } from "@/components/media/PlaceholderMedia";
 import { Button } from "@/components/ui/Button";
-import { TextLink } from "@/components/ui/TextLink";
+import { TransitionLink } from "@/components/layout/TransitionLink";
 
 export function ChapterCards() {
   const { chapterCards } = homeCopy;
@@ -66,9 +66,13 @@ export function ChapterCards() {
         <Button href="/contact" variant="primary">
           {chapterCards.getCardButton}
         </Button>
-        <TextLink href="/digital-cards/">
+        <TransitionLink
+          href="/digital-cards/"
+          world="cards"
+          className="inline-flex items-center text-text underline underline-offset-4 decoration-line-strong hover:decoration-text hover:decoration-2 transition-all duration-fast focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3"
+        >
           {chapterCards.link}
-        </TextLink>
+        </TransitionLink>
       </div>
     </section>
   );
