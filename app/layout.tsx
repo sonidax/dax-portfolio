@@ -4,6 +4,7 @@ import "./globals.css";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { Toast } from "@/components/ui/Toast";
+import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
 
 const bodoniModa = Bodoni_Moda({
   variable: "--font-display",
@@ -45,18 +46,20 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="antialiased min-h-screen flex flex-col bg-bg text-text selection:bg-accent selection:text-accent-ink">
-        <a
-          href="#content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-accent-ink focus:rounded-pill focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3"
-        >
-          Skip to content
-        </a>
-        <Nav />
-        <main id="content" className="pt-16 sm:pt-20 flex-1">
-          {children}
-        </main>
-        <Footer />
-        <Toast />
+        <SmoothScrollProvider>
+          <a
+            href="#content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-accent-ink focus:rounded-pill focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3"
+          >
+            Skip to content
+          </a>
+          <Nav />
+          <main id="content" className="pt-16 sm:pt-20 flex-1">
+            {children}
+          </main>
+          <Footer />
+          <Toast />
+        </SmoothScrollProvider>
       </body>
     </html>
   );

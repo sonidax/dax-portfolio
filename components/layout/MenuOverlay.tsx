@@ -7,6 +7,7 @@ import { layoutCopy } from "@/content/copy/layout";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { MotionToggle } from "@/components/layout/MotionToggle";
+import { useSmoothScroll } from "@/components/layout/SmoothScrollProvider";
 
 export interface MenuOverlayProps {
   isOpen: boolean;
@@ -16,10 +17,14 @@ export interface MenuOverlayProps {
 
 export function MenuOverlay({ isOpen, onClose, triggerRef }: MenuOverlayProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const { stop, start } = useSmoothScroll();
 
   // Focus trap, Escape key, and body scroll lock
   useEffect(() => {
     if (!isOpen) return;
+
+    // Stop Lenis smooth scroll
+    stop();
 
     const triggerEl = triggerRef?.current;
 
@@ -76,12 +81,13 @@ export function MenuOverlay({ isOpen, onClose, triggerRef }: MenuOverlayProps) {
     return () => {
       document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      start();
       // Restore focus to trigger button
       if (triggerEl) {
         triggerEl.focus();
       }
     };
-  }, [isOpen, onClose, triggerRef]);
+  }, [isOpen, onClose, triggerRef, stop, start]);
 
   if (!isOpen) return null;
 
