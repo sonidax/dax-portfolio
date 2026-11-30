@@ -1,11 +1,21 @@
 import React from "react";
+import { ResponsiveImage } from "@/components/media/ResponsiveImage";
 
 export interface PhoneFrameProps {
   children?: React.ReactNode;
+  imageSrc?: string;
+  imageAlt?: string;
+  blurDataURL?: string;
   className?: string;
 }
 
-export function PhoneFrame({ children, className = "" }: PhoneFrameProps) {
+export function PhoneFrame({
+  children,
+  imageSrc,
+  imageAlt,
+  blurDataURL,
+  className = "",
+}: PhoneFrameProps) {
   return (
     <div
       className={`w-full max-w-[280px] aspect-[9/18] rounded-[24px] border-2 border-line-strong bg-surface overflow-hidden shadow-sm flex flex-col relative ${className}`.trim()}
@@ -15,7 +25,16 @@ export function PhoneFrame({ children, className = "" }: PhoneFrameProps) {
 
       {/* Screen area */}
       <div className="relative w-full h-full pt-6 flex flex-col items-center justify-center overflow-hidden">
-        {children}
+        {imageSrc ? (
+          <ResponsiveImage
+            src={imageSrc}
+            alt={imageAlt || "Mobile screen preview"}
+            blurDataURL={blurDataURL}
+            aspectRatio="w-full h-full"
+          />
+        ) : (
+          children
+        )}
       </div>
     </div>
   );

@@ -1,14 +1,21 @@
 import React from "react";
+import { ResponsiveImage } from "@/components/media/ResponsiveImage";
 
 export interface BrowserFrameProps {
   children?: React.ReactNode;
   url?: string;
+  imageSrc?: string;
+  imageAlt?: string;
+  blurDataURL?: string;
   className?: string;
 }
 
 export function BrowserFrame({
   children,
   url = "daxsoni.com",
+  imageSrc,
+  imageAlt,
+  blurDataURL,
   className = "",
 }: BrowserFrameProps) {
   return (
@@ -29,7 +36,16 @@ export function BrowserFrame({
 
       {/* Content viewport */}
       <div className="relative w-full aspect-[16/10] overflow-hidden flex items-center justify-center">
-        {children}
+        {imageSrc ? (
+          <ResponsiveImage
+            src={imageSrc}
+            alt={imageAlt || `Preview of ${url}`}
+            blurDataURL={blurDataURL}
+            aspectRatio="aspect-[16/10]"
+          />
+        ) : (
+          children
+        )}
       </div>
     </div>
   );

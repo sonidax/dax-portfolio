@@ -1,18 +1,13 @@
 import { homeCopy } from "@/content/copy/home";
+import { projectsByChapter } from "@/content/projects";
 import { PhoneFrame } from "@/components/media/PhoneFrame";
 import { PlaceholderMedia } from "@/components/media/PlaceholderMedia";
 import { Button } from "@/components/ui/Button";
 import { TextLink } from "@/components/ui/TextLink";
 
-const CARD_ITEMS = [
-  { id: "exec-card", label: "Placeholder: Executive card" },
-  { id: "creator-card", label: "Placeholder: Creator card" },
-  { id: "consultant-card", label: "Placeholder: Consultant card" },
-  { id: "agency-card", label: "Placeholder: Studio card" },
-];
-
 export function ChapterCards() {
   const { chapterCards } = homeCopy;
+  const cardProjects = projectsByChapter("digital-cards");
 
   return (
     <section
@@ -41,14 +36,29 @@ export function ChapterCards() {
 
       {/* Row of phone-frame showcase cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 justify-items-center">
-        {CARD_ITEMS.map((card) => (
-          <PhoneFrame key={card.id} className="w-full">
+        {cardProjects.map((card) => (
+          <PhoneFrame
+            key={card.slug}
+            imageSrc={card.cover?.src}
+            imageAlt={card.cover?.alt || card.title}
+            className="w-full"
+          >
             <PlaceholderMedia
               aspectRatio="w-full h-full"
-              label={card.label}
+              label={`Placeholder: ${card.title}`}
             />
           </PhoneFrame>
         ))}
+        {/* Additional placeholders to reach 4 items if inventory has 2 */}
+        {cardProjects.length < 4 &&
+          Array.from({ length: 4 - cardProjects.length }).map((_, idx) => (
+            <PhoneFrame key={`card-placeholder-${idx}`} className="w-full">
+              <PlaceholderMedia
+                aspectRatio="w-full h-full"
+                label={`Placeholder: Digital card ${cardProjects.length + idx + 1}`}
+              />
+            </PhoneFrame>
+          ))}
       </div>
 
       {/* Chapter actions */}

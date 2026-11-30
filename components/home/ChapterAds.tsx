@@ -1,20 +1,34 @@
 "use client";
 
 import { homeCopy } from "@/content/copy/home";
+import { projectsByChapter } from "@/content/projects";
 import { SidewaysShowcase } from "@/components/media/SidewaysShowcase";
 import { VideoLoop } from "@/components/media/VideoLoop";
 import { TextLink } from "@/components/ui/TextLink";
 
-const ADS_ITEMS = [
-  { id: "royal-jewellery", label: "Placeholder: The Royal Collection jewellery set" },
-  { id: "ai-presenter", label: "Placeholder: On-camera AI video" },
-  { id: "product-showcase", label: "Placeholder: Premium product showcase" },
-  { id: "ugc-commercial", label: "Placeholder: UGC commercial ad" },
-  { id: "social-creative", label: "Placeholder: Short-form social creative" },
-];
-
 export function ChapterAds() {
   const { chapterAds } = homeCopy;
+  const adsProjects = projectsByChapter("ai-ads");
+
+  interface ShowcaseItem {
+    id: string;
+    src?: string;
+    poster?: string;
+    label: string;
+  }
+
+  // Use projects from content model, or supplement with placeholders to fill 5 showcase cards
+  const showcaseItems: ShowcaseItem[] = [
+    ...adsProjects.map((p) => ({
+      id: p.slug,
+      src: p.cover?.src,
+      poster: p.cover?.poster,
+      label: p.title,
+    })),
+    { id: "product-showcase", label: "Placeholder: Premium product showcase" },
+    { id: "ugc-commercial", label: "Placeholder: UGC commercial ad" },
+    { id: "social-creative", label: "Placeholder: Short-form social creative" },
+  ].slice(0, 5);
 
   return (
     <section
@@ -41,12 +55,14 @@ export function ChapterAds() {
       {/* Sideways video showcase (FR-21) */}
       <div className="w-full -mx-4 sm:-mx-6 md:-mx-12 px-4 sm:px-6 md:px-12">
         <SidewaysShowcase direction="rtl">
-          {ADS_ITEMS.map((item) => (
+          {showcaseItems.map((item) => (
             <div
               key={item.id}
               className="w-[260px] sm:w-[300px] shrink-0 snap-start"
             >
               <VideoLoop
+                src={item.src}
+                poster={item.poster}
                 aspectRatio="aspect-[9/16]"
                 cursorLabel={chapterAds.cursorLabel}
                 alt={item.label}

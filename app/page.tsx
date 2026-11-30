@@ -4,6 +4,11 @@ import { ChapterAds } from "@/components/home/ChapterAds";
 import { ChapterWeb } from "@/components/home/ChapterWeb";
 import { ChapterCards } from "@/components/home/ChapterCards";
 import { TradingLab } from "@/components/home/TradingLab";
+import { SelectedWork } from "@/components/home/SelectedWork";
+import { Process } from "@/components/home/Process";
+import { Industries } from "@/components/home/Industries";
+import { AboutTeaser } from "@/components/home/AboutTeaser";
+import { ContactCta } from "@/components/home/ContactCta";
 import { Preloader } from "@/components/layout/Preloader";
 import { WorldController } from "@/components/layout/WorldController";
 
@@ -18,6 +23,11 @@ export default function Home() {
       <ChapterWeb />
       <ChapterCards />
       <TradingLab />
+      <SelectedWork />
+      <Process />
+      <Industries />
+      <AboutTeaser />
+      <ContactCta />
     </>
   );
 }

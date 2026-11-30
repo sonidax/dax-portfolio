@@ -1,16 +1,12 @@
 import { homeCopy } from "@/content/copy/home";
+import { projectsByChapter } from "@/content/projects";
 import { BrowserFrame } from "@/components/media/BrowserFrame";
 import { PlaceholderMedia } from "@/components/media/PlaceholderMedia";
 import { TextLink } from "@/components/ui/TextLink";
 
-const WEB_PROJECTS = [
-  { id: "saas-dashboard", url: "dashboard.example.com", label: "Placeholder: SaaS dashboard" },
-  { id: "client-ecommerce", url: "store.example.com", label: "Placeholder: Custom web store" },
-  { id: "company-platform", url: "platform.example.com", label: "Placeholder: Corporate web application" },
-];
-
 export function ChapterWeb() {
   const { chapterWeb } = homeCopy;
+  const webProjects = projectsByChapter("websites");
 
   return (
     <section
@@ -34,17 +30,30 @@ export function ChapterWeb() {
         </p>
       </div>
 
-      {/* 3 Browser-frame showcase cards */}
+      {/* Browser-frame showcase cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-        {WEB_PROJECTS.map((proj) => (
-          <BrowserFrame key={proj.id} url={proj.url} className="w-full">
+        {webProjects.map((proj) => {
+          const displayUrl = proj.liveUrl ? proj.liveUrl.replace(/^https?:\/\//, "") : "daxsoni.com";
+          return (
+            <BrowserFrame
+              key={proj.slug}
+              url={displayUrl}
+              imageSrc={proj.cover?.src}
+              imageAlt={proj.cover?.alt || proj.title}
+              className="w-full"
+            />
+          );
+        })}
+        {/* Placeholder if fewer than 3 projects */}
+        {webProjects.length < 3 && (
+          <BrowserFrame url="platform.example.com" className="w-full">
             <PlaceholderMedia
               aspectRatio="w-full h-full"
-              label={proj.label}
+              label="Placeholder: Corporate web application"
               cursorLabel={chapterWeb.cursorLabel}
             />
           </BrowserFrame>
-        ))}
+        )}
       </div>
 
       {/* Chapter link */}

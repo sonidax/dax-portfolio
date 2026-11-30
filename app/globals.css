@@ -172,3 +172,33 @@ h2 {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
+/* --------------------------------------------------
+   Marquee Animation
+   -------------------------------------------------- */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 35s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+[data-motion="reduced"] .animate-marquee {
+  animation: none !important;
+  width: 100% !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  transform: none !important;
+}

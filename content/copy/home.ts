@@ -53,6 +53,36 @@ export interface HomeCopy {
     demoCaption: string;
     link: string;
   };
+  selectedWork: {
+    title: string;
+    link: string;
+    cursorLabel: string;
+  };
+  process: {
+    title: string;
+    steps: Array<{
+      number: string;
+      title: string;
+      description: string;
+    }>;
+  };
+  industries: {
+    items: string[];
+    caption: string;
+  };
+  aboutTeaser: {
+    title: string;
+    text: string;
+    credential: string;
+    link: string;
+  };
+  contactCta: {
+    headline: string;
+    primaryButton: string;
+    copyEmailButton: string;
+    email: string;
+    toastSuccess: string;
+  };
 }
 
 export const homeCopy: HomeCopy = {
@@ -109,5 +139,59 @@ export const homeCopy: HomeCopy = {
     },
     demoCaption: "Sample chart. Not real market data.",
     link: "See the work",
+  },
+  selectedWork: {
+    title: "Selected work",
+    link: "See all work",
+    cursorLabel: "View",
+  },
+  process: {
+    title: "Process",
+    steps: [
+      {
+        number: "01",
+        title: "Discover",
+        description: "We talk about your business, your customers, and what the work needs to do.",
+      },
+      {
+        number: "02",
+        title: "Design",
+        description: "I plan the look and structure before building anything.",
+      },
+      {
+        number: "03",
+        title: "Build",
+        description: "I build it and test it on real phones and browsers.",
+      },
+      {
+        number: "04",
+        title: "Launch",
+        description: "I publish it and check that everything works.",
+      },
+    ],
+  },
+  industries: {
+    items: [
+      "Startups",
+      "Small businesses",
+      "Creators",
+      "Healthcare professionals",
+      "Real estate consultants",
+      "Retailers",
+    ],
+    caption: "Working across India and internationally.",
+  },
+  aboutTeaser: {
+    title: "About",
+    text: "I'm Dax Soni, founder of Vertex360, a digital studio in Ahmedabad. I help businesses, startups, and professionals build an online presence that looks like it was built on purpose, not assembled from templates.",
+    credential: "Oracle Cloud Infrastructure 2025 Certified DevOps Professional.",
+    link: "Read more",
+  },
+  contactCta: {
+    headline: "Have a project in mind?",
+    primaryButton: "Start a project",
+    copyEmailButton: "Copy email",
+    email: "daxsoni516@gmail.com",
+    toastSuccess: "Email address copied to clipboard",
   },
 };

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "check:content": "node -e \"console.log('not set up yet')\""
+    "check:content": "node scripts/check-content.mjs",
+    "optimize:media": "node scripts/optimize-media.mjs",
+    "capture:screens": "node scripts/capture-screens.mjs"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",
@@ -19,6 +21,7 @@
     "next": "16.4.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "sharp": "0.35.6",
     "three": "0.187.0"
   },
   "devDependencies": {
@@ -29,6 +32,7 @@
     "@types/three": "0.187.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.4",
+    "playwright": "1.65.1",
     "tailwindcss": "4.3.4",
     "typescript": "5.9.3"
   }
