@@ -1,5 +1,11 @@
-import DevTokensPage from "./dev-tokens/page";
+import { Hero } from "@/components/home/Hero";
+import { Preloader } from "@/components/layout/Preloader";
 
 export default function Home() {
-  return <DevTokensPage />;
+  return (
+    <>
+      <Preloader />
+      <Hero />
+    </>
+  );
 }
