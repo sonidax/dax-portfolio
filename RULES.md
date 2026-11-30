@@ -56,3 +56,13 @@ If a phase prompt disagrees with this file, follow this file and report the conf
 2. Run the "Done check" in the phase prompt and report each item as pass or fail.
 3. One git commit for the phase. Message format: `P03: smooth scroll and motion engine`.
 4. Reply with: files created, files edited, what to look at in the browser, anything skipped, anything that looked wrong but was not touched.
+
+## 9. Quality bar (read this every time)
+The site must feel like an award-winning studio portfolio, in the spirit of laures.design and auge-xp.com (type-led, restrained, confident motion), not like a template.
+- Restraint: few elements per screen, big type, a lot of space. Remove anything that does not earn its place.
+- Weighty motion: slow, eased (use the tokens in 02), small amplitudes. No bouncing, no cartoon effects, no random sparkle.
+- Finished details: every interactive element has hover, focus, active, and disabled states. No layout jumps, no flash of unstyled content, no media that pops in.
+- Consistent rhythm: spacing from the scale only, one grid, aligned baselines.
+- Performance is quality: 60 fps on a mid-range phone. If an effect drops frames, simplify it and report it.
+- When unsure between "more" and "cleaner", choose cleaner.
+- Never copy another site's code, text, or assets. References are for feel only.
