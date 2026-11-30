@@ -1,15 +1,51 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { homeCopy } from "@/content/copy/home";
 import { Button } from "@/components/ui/Button";
 import { Clock } from "@/components/layout/Clock";
 import { gsap, ScrollTrigger, registerScrollTrigger } from "@/lib/motion";
+import { StaticCardFallback } from "@/components/three/StaticCardFallback";
+
+const CardStage = dynamic(
+  () => import("@/components/three/CardStage").then((mod) => mod.CardStage),
+  {
+    ssr: false,
+    loading: () => <StaticCardFallback />,
+  }
+);
 
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
   const desktopWordmarkRef = useRef<HTMLHeadingElement>(null);
   const mobileWordmarkRef = useRef<HTMLDivElement>(null);
+  const [shouldLoad3D, setShouldLoad3D] = useState(false);
+
+  useEffect(() => {
+    // Load 3D stage after first paint using requestIdleCallback with timeout fallback
+    if (typeof window !== "undefined") {
+      if ("requestIdleCallback" in window) {
+        const handle = (
+          window as Window & {
+            requestIdleCallback: (cb: () => void, opts: { timeout: number }) => number;
+            cancelIdleCallback: (handle: number) => void;
+          }
+        ).requestIdleCallback(() => setShouldLoad3D(true), { timeout: 1200 });
+
+        return () => {
+          (
+            window as Window & {
+              cancelIdleCallback: (handle: number) => void;
+            }
+          ).cancelIdleCallback(handle);
+        };
+      } else {
+        const timer = setTimeout(() => setShouldLoad3D(true), 200);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     registerScrollTrigger();
@@ -78,9 +114,7 @@ export function Hero() {
 
     return () => {
       window.removeEventListener("dax-motion-change", handleMotionChange);
-      if (mm) {
-        mm.revert();
-      }
+      mm.revert();
     };
   }, []);
 
@@ -102,7 +136,7 @@ export function Hero() {
         <span>SONI</span>
       </div>
 
-      {/* Main Grid: Left copy, Right 3D card placeholder */}
+      {/* Main Grid: Left copy, Right 3D card stage */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center my-auto">
         {/* Left Column (Desktop) / Below Card (Mobile) */}
         <div className="order-2 md:order-1 md:col-span-7 flex flex-col gap-6 items-start">
@@ -126,33 +160,9 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Right Column: 3D card placeholder box (order-1 on mobile, order-2 on desktop) */}
+        {/* Right Column: 3D card stage / fallback (order-1 on mobile, order-2 on desktop) */}
         <div className="order-1 md:order-2 md:col-span-5 flex flex-col items-center gap-4 w-full">
-          {/* Card model ratio is 1.586 : 1 */}
-          <div className="aspect-[1.586/1] w-full max-w-[420px] rounded-[16px] border border-line-strong bg-surface flex flex-col items-center justify-center p-6 text-center select-none shadow-sm">
-            <span className="text-ui font-medium text-text mb-2">
-              {homeCopy.hero.cardPlaceholder}
-            </span>
-            <span className="text-small text-muted max-w-[240px]">
-              {homeCopy.hero.cardHint}
-            </span>
-          </div>
-
-          {/* Card Switcher Placeholder */}
-          <div className="flex items-center justify-center gap-3 text-small text-muted py-2 select-none">
-            <span className="px-3 py-1 rounded-pill border border-line bg-surface text-text font-medium">
-              Card A
-            </span>
-            <span className="px-3 py-1 rounded-pill border border-line text-muted">
-              Card B
-            </span>
-            <span className="px-3 py-1 rounded-pill border border-line text-muted">
-              Card C
-            </span>
-            <span className="px-3 py-1 rounded-pill border border-line text-muted">
-              Card D
-            </span>
-          </div>
+          {shouldLoad3D ? <CardStage /> : <StaticCardFallback />}
         </div>
       </div>
 
