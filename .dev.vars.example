@@ -1,0 +1,12 @@
+# Cloudflare Pages Functions environment variables (server-side only)
+# Copy this file to .dev.vars and set your real keys. NEVER commit .dev.vars to Git.
+#
+# Resend API Key:
+RESEND_API_KEY=
+# Contact form recipient email:
+CONTACT_TO_EMAIL=
+# Contact form sender address (e.g. onboarding@resend.dev):
+CONTACT_FROM_EMAIL=
+# Cloudflare Turnstile Secret Key:
+# For local testing, Cloudflare's official test secret key is: 1x0000000000000000000000000000000AA (always passes)
+TURNSTILE_SECRET_KEY=

@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "check:content": "node scripts/check-content.mjs",
     "optimize:media": "node scripts/optimize-media.mjs",
-    "capture:screens": "node scripts/capture-screens.mjs"
+    "capture:screens": "node scripts/capture-screens.mjs",
+    "preview:functions": "next build && wrangler pages dev out"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",
@@ -22,9 +23,11 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "sharp": "0.35.6",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261129.1",
     "@tailwindcss/turbopack": "4.3.4",
     "@types/node": "20.19.43",
     "@types/react": "19.3.0",
@@ -34,6 +37,7 @@
     "eslint-config-next": "16.4.4",
     "playwright": "1.65.1",
     "tailwindcss": "4.3.4",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "wrangler": "4.169.1"
   }
 }
