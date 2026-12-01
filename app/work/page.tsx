@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
-import { workCopy } from "@/content/copy/work";
+import { seoCopy, defaultOgImages } from "@/content/copy/seo";
 import { WorkIndex } from "@/components/work/WorkIndex";
 
 export const metadata: Metadata = {
-  title: `${workCopy.title} | Dax Soni`,
-  description: workCopy.intro,
+  title: seoCopy.work.title,
+  description: seoCopy.work.description,
+  alternates: {
+    canonical: "/work/",
+  },
+  openGraph: {
+    title: seoCopy.work.title,
+    description: seoCopy.work.description,
+    url: "/work/",
+    images: defaultOgImages,
+  },
 };
 
 export default function WorkPage() {

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { seoCopy } from "@/content/copy/seo";
 import { Hero } from "@/components/home/Hero";
 import { Statement } from "@/components/home/Statement";
 import { ChapterAds } from "@/components/home/ChapterAds";
@@ -11,6 +13,14 @@ import { AboutTeaser } from "@/components/home/AboutTeaser";
 import { ContactCta } from "@/components/home/ContactCta";
 import { Preloader } from "@/components/layout/Preloader";
 import { WorldController } from "@/components/layout/WorldController";
+
+export const metadata: Metadata = {
+  title: seoCopy.home.title,
+  description: seoCopy.home.description,
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export default function Home() {
   return (

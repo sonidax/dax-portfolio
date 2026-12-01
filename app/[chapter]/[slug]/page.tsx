@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { projects, projectBySlug, projectsByChapter } from "@/content/projects";
 import { siteConfig, ChapterSlug, World } from "@/content/site";
+import { defaultOgImages } from "@/content/copy/seo";
 import { WORLD_HUES } from "@/lib/world";
 import { Button } from "@/components/ui/Button";
 import { TextLink } from "@/components/ui/TextLink";
@@ -27,9 +28,22 @@ export async function generateMetadata({
   const proj = projectBySlug(slug, chapter as ChapterSlug);
   if (!proj) return {};
 
+  const title = `${proj.title} | Dax Soni`;
+  const description = proj.summary || `${proj.title} case study by Dax Soni.`;
+  const canonical = `/${proj.chapter}/${proj.slug}/`;
+
   return {
-    title: `${proj.title} | Dax Soni`,
-    description: proj.summary || `${proj.title} case study by Dax Soni.`,
+    title,
+    description,
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      images: defaultOgImages,
+    },
   };
 }
 

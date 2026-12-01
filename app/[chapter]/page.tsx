@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { siteConfig, ChapterSlug } from "@/content/site";
 import { chaptersCopy, sharedChaptersCopy } from "@/content/copy/chapters";
+import { seoCopy, defaultOgImages } from "@/content/copy/seo";
 import { projectsByChapter } from "@/content/projects";
 import { WORLD_HUES } from "@/lib/world";
 import { Button } from "@/components/ui/Button";
@@ -29,12 +30,21 @@ export async function generateMetadata({
   params: Promise<{ chapter: string }>;
 }): Promise<Metadata> {
   const { chapter } = await params;
-  const copy = chaptersCopy[chapter as ChapterSlug];
-  if (!copy) return {};
+  const seo = seoCopy.chapters[chapter as ChapterSlug];
+  if (!seo) return {};
 
   return {
-    title: `${copy.title} | Dax Soni`,
-    description: copy.intro,
+    title: seo.title,
+    description: seo.description,
+    alternates: {
+      canonical: `/${chapter}/`,
+    },
+    openGraph: {
+      title: seo.title,
+      description: seo.description,
+      url: `/${chapter}/`,
+      images: defaultOgImages,
+    },
   };
 }
 

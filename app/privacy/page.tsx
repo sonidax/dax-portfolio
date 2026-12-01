@@ -1,9 +1,19 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/content/site";
+import { seoCopy, defaultOgImages } from "@/content/copy/seo";
 
 export const metadata: Metadata = {
-  title: "Privacy | Dax Soni",
-  description: "Privacy policy and data note for daxsoni.com.",
+  title: seoCopy.privacy.title,
+  description: seoCopy.privacy.description,
+  alternates: {
+    canonical: "/privacy/",
+  },
+  openGraph: {
+    title: seoCopy.privacy.title,
+    description: seoCopy.privacy.description,
+    url: "/privacy/",
+    images: defaultOgImages,
+  },
 };
 
 export default function PrivacyPage() {

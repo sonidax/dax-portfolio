@@ -6,6 +6,8 @@ import { Footer } from "@/components/layout/Footer";
 import { Toast } from "@/components/ui/Toast";
 import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
 import { TransitionOverlay } from "@/components/layout/TransitionLink";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { seoCopy } from "@/content/copy/seo";
 
 const bodoniModa = Bodoni_Moda({
   variable: "--font-display",
@@ -25,9 +27,36 @@ const newsreader = Newsreader({
   preload: false,
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "Dax Soni",
-  description: "Dax Soni — Founder & Creative Technologist",
+  metadataBase: new URL(siteUrl),
+  title: seoCopy.home.title,
+  description: seoCopy.home.description,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Dax Soni",
+    title: seoCopy.home.title,
+    description: seoCopy.home.description,
+    images: [
+      {
+        url: "/og/default.png",
+        width: 1200,
+        height: 630,
+        alt: "DAX SONI — Websites, AI ads, and digital cards, built on purpose.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: seoCopy.home.title,
+    description: seoCopy.home.description,
+    images: ["/og/default.png"],
+  },
 };
 
 const themeScript = `(function(){try{var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);var m=localStorage.getItem('motion');if(!m){m=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full';}document.documentElement.setAttribute('data-motion',m);}catch(e){}})();`;
@@ -47,6 +76,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="antialiased min-h-screen flex flex-col bg-bg text-text selection:bg-accent selection:text-accent-ink">
+        <JsonLd />
         <SmoothScrollProvider>
           <a
             href="#content"

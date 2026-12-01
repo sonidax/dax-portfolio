@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
 import { contactCopy } from "@/content/copy/contact";
+import { seoCopy, defaultOgImages } from "@/content/copy/seo";
 import { siteConfig } from "@/content/site";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { TextLink } from "@/components/ui/TextLink";
 
 export const metadata: Metadata = {
-  title: "Start a project | Dax Soni",
-  description:
-    "Tell Dax Soni about your website, AI ad, or digital business card project.",
+  title: seoCopy.contact.title,
+  description: seoCopy.contact.description,
+  alternates: {
+    canonical: "/contact/",
+  },
+  openGraph: {
+    title: seoCopy.contact.title,
+    description: seoCopy.contact.description,
+    url: "/contact/",
+    images: defaultOgImages,
+  },
 };
 
 export default function ContactPage() {

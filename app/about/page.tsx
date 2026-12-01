@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
 import { aboutCopy } from "@/content/copy/about";
+import { seoCopy, defaultOgImages } from "@/content/copy/seo";
 import { Button } from "@/components/ui/Button";
 import { PlaceholderMedia } from "@/components/media/PlaceholderMedia";
 
 export const metadata: Metadata = {
-  title: "About | Dax Soni",
-  description:
-    "Dax Soni is a web developer and AI content creator in Ahmedabad, India, and founder of Vertex360.",
+  title: seoCopy.about.title,
+  description: seoCopy.about.description,
+  alternates: {
+    canonical: "/about/",
+  },
+  openGraph: {
+    title: seoCopy.about.title,
+    description: seoCopy.about.description,
+    url: "/about/",
+    images: defaultOgImages,
+  },
 };
 
 export default function AboutPage() {
