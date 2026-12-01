@@ -47,7 +47,7 @@ export default function ContactPage() {
           {/* Side Column */}
           <aside className="lg:col-span-5 flex flex-col gap-8 p-8 rounded-[16px] border border-line bg-surface">
             <div className="flex flex-col gap-3">
-              <span className="text-small text-muted font-mono uppercase tracking-wider">
+              <span className="text-small text-muted font-text tabular-nums uppercase tracking-wider">
                 Direct Contact
               </span>
               <div className="flex flex-col items-start gap-2">
@@ -62,7 +62,7 @@ export default function ContactPage() {
             </div>
 
             <div className="flex flex-col gap-3 border-t border-line pt-6">
-              <span className="text-small text-muted font-mono uppercase tracking-wider">
+              <span className="text-small text-muted font-text tabular-nums uppercase tracking-wider">
                 Channels
               </span>
               <div className="flex flex-col items-start gap-3 text-ui">

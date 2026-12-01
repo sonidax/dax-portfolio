@@ -5,10 +5,10 @@ import { siteConfig, ChapterSlug } from "@/content/site";
 import { chaptersCopy, sharedChaptersCopy } from "@/content/copy/chapters";
 import { seoCopy, defaultOgImages } from "@/content/copy/seo";
 import { projectsByChapter } from "@/content/projects";
-import { WORLD_HUES } from "@/lib/world";
 import { Button } from "@/components/ui/Button";
 import { TextLink } from "@/components/ui/TextLink";
 import { TransitionLink } from "@/components/layout/TransitionLink";
+import { WorldSetter } from "@/components/layout/WorldSetter";
 import { SidewaysShowcase } from "@/components/media/SidewaysShowcase";
 import { VideoLoop } from "@/components/media/VideoLoop";
 import { BrowserFrame } from "@/components/media/BrowserFrame";
@@ -62,19 +62,13 @@ export default async function ChapterPage({
 
   const projects = projectsByChapter(copy.slug);
   const otherChapters = siteConfig.chapters.filter((c) => c.slug !== copy.slug);
-  const hue = WORLD_HUES[copy.world];
 
   return (
     <article
       data-world={copy.world}
       className="min-h-screen py-16 sm:py-24 md:py-32"
     >
-      {/* Immediate head script to ensure correct world hue on direct navigation */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `document.documentElement.setAttribute('data-world', '${copy.world}'); document.documentElement.style.setProperty('--h', '${hue}');`,
-        }}
-      />
+      <WorldSetter world={copy.world} />
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 flex flex-col gap-16 md:gap-24">
         {/* Chapter Header */}
@@ -287,7 +281,7 @@ export default async function ChapterPage({
 
         {/* Also see row (TransitionLink to other 3 chapters) */}
         <section className="flex flex-col gap-6" aria-labelledby="also-see-heading">
-          <h2 id="also-see-heading" className="text-small uppercase tracking-wider text-muted font-mono">
+          <h2 id="also-see-heading" className="text-small uppercase tracking-wider text-muted font-text tabular-nums">
             {sharedChaptersCopy.alsoSeeHeading}
           </h2>
 

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { projects, projectBySlug, projectsByChapter } from "@/content/projects";
 import { siteConfig, ChapterSlug, World } from "@/content/site";
 import { defaultOgImages } from "@/content/copy/seo";
-import { WORLD_HUES } from "@/lib/world";
+import { WorldSetter } from "@/components/layout/WorldSetter";
 import { Button } from "@/components/ui/Button";
 import { TextLink } from "@/components/ui/TextLink";
 import { TransitionLink } from "@/components/layout/TransitionLink";
@@ -68,7 +68,6 @@ export default async function CaseStudyPage({
 
   const chapterInfo = siteConfig.chapters.find((c) => c.slug === proj.chapter);
   const world = CHAPTER_WORLDS[proj.chapter] || "web";
-  const hue = WORLD_HUES[world];
 
   const chapterProjects = projectsByChapter(proj.chapter);
   const currentIndex = chapterProjects.findIndex((p) => p.slug === proj.slug);
@@ -82,11 +81,7 @@ export default async function CaseStudyPage({
       data-world={world}
       className="min-h-screen py-16 sm:py-24 md:py-32"
     >
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `document.documentElement.setAttribute('data-world', '${world}'); document.documentElement.style.setProperty('--h', '${hue}');`,
-        }}
-      />
+      <WorldSetter world={world} />
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 flex flex-col gap-12 md:gap-16">
         {/* Back Link */}
@@ -117,21 +112,21 @@ export default async function CaseStudyPage({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-4 text-small">
             {proj.role && (
               <div className="flex flex-col gap-1">
-                <span className="text-muted font-mono uppercase text-[0.75rem]">Role</span>
+                <span className="text-muted font-text tabular-nums uppercase text-[0.75rem]">Role</span>
                 <span className="text-text font-medium">{proj.role}</span>
               </div>
             )}
             <div className="flex flex-col gap-1">
-              <span className="text-muted font-mono uppercase text-[0.75rem]">Year</span>
-              <span className="font-mono text-text">{proj.year}</span>
+              <span className="text-muted font-text tabular-nums uppercase text-[0.75rem]">Year</span>
+              <span className="font-text tabular-nums text-text">{proj.year}</span>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-muted font-mono uppercase text-[0.75rem]">Type</span>
+              <span className="text-muted font-text tabular-nums uppercase text-[0.75rem]">Type</span>
               <span className="text-text">{proj.type}</span>
             </div>
             {proj.tools && proj.tools.length > 0 && (
               <div className="flex flex-col gap-1">
-                <span className="text-muted font-mono uppercase text-[0.75rem]">Tools</span>
+                <span className="text-muted font-text tabular-nums uppercase text-[0.75rem]">Tools</span>
                 <span className="text-text">{proj.tools.join(", ")}</span>
               </div>
             )}
@@ -207,7 +202,7 @@ export default async function CaseStudyPage({
         {nextProject && (
           <footer className="pt-16 mt-8 border-t border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="flex flex-col gap-1">
-              <span className="text-small text-muted font-mono uppercase tracking-wider">
+              <span className="text-small text-muted font-text tabular-nums uppercase tracking-wider">
                 Next project
               </span>
               <TransitionLink

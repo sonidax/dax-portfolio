@@ -69,7 +69,7 @@ export function WorkIndex() {
                 className="group py-6 md:py-8 border-b border-line flex items-center justify-between gap-4 transition-colors duration-fast hover:bg-surface/50 px-2 sm:px-4 -mx-2 sm:-mx-4 focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <div className="flex items-center gap-6 sm:gap-10 min-w-0 flex-1">
-                  <span className="font-mono text-small text-muted w-6 select-none shrink-0">
+                  <span className="font-text tabular-nums text-small text-muted w-6 select-none shrink-0">
                     {numStr}
                   </span>
                   <span className="font-display text-h3 font-medium text-text truncate transition-transform duration-fast group-hover:translate-x-2">
@@ -81,7 +81,7 @@ export function WorkIndex() {
                   <span className="text-small text-muted hidden sm:inline-block">
                     {proj.type}
                   </span>
-                  <span className="font-mono text-small text-muted">
+                  <span className="font-text tabular-nums text-small text-muted">
                     {proj.year}
                   </span>
                 </div>

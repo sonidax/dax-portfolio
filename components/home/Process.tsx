@@ -21,7 +21,7 @@ export function Process() {
             key={step.number}
             className="flex flex-col gap-4 border-t border-line pt-6"
           >
-            <span className="font-mono text-small text-muted" aria-hidden="true">
+            <span className="font-text tabular-nums text-small text-muted" aria-hidden="true">
               {step.number}
             </span>
             <h3 className="font-display text-h3 text-text font-medium">

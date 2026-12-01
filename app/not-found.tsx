@@ -7,7 +7,7 @@ export default function NotFound() {
       data-world="web"
       className="min-h-[70vh] max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 py-24 sm:py-36 md:py-48 flex flex-col items-start justify-center gap-8"
     >
-      <span className="font-mono text-small text-muted tracking-wider" aria-hidden="true">
+      <span className="font-text tabular-nums text-small text-muted tracking-wider" aria-hidden="true">
         404
       </span>
 

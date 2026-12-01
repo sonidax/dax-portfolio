@@ -17,7 +17,7 @@ export function ChapterCards() {
     >
       {/* Chapter header */}
       <div className="flex flex-col gap-3 max-w-3xl">
-        <span className="font-mono text-small text-muted tracking-wider" aria-hidden="true">
+        <span className="font-text tabular-nums text-small text-muted tracking-wider" aria-hidden="true">
           {chapterCards.marker}
         </span>
         <h2 className="font-display italic text-h2 md:text-chapter font-normal text-text leading-tight">

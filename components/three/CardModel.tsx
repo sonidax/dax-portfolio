@@ -11,6 +11,26 @@ export interface CardModelProps {
   isReducedMotion: boolean;
 }
 
+function getCssColor(varName: string, fallback: string): string {
+  if (typeof window === "undefined") return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  return val || fallback;
+}
+
+function resolveCssColorToHex(varName: string, fallback: string): string {
+  const cssColor = getCssColor(varName, fallback);
+  if (typeof document === "undefined") return fallback;
+  const probe = document.createElement("canvas");
+  probe.width = 1;
+  probe.height = 1;
+  const ctx = probe.getContext("2d");
+  if (!ctx) return fallback;
+  ctx.fillStyle = cssColor;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
 function createPlaceholderTexture(label: string, isBack: boolean): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
@@ -18,29 +38,29 @@ function createPlaceholderTexture(label: string, isBack: boolean): THREE.CanvasT
   const ctx = canvas.getContext("2d");
 
   if (ctx) {
-    // Elegant deep emerald / dark surface fill
-    ctx.fillStyle = "#122a21";
+    // Surface fill from CSS token
+    ctx.fillStyle = getCssColor("--surface", "oklch(0.21 0.050 158)");
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Border
-    ctx.strokeStyle = "#276049";
+    // Border from CSS token
+    ctx.strokeStyle = getCssColor("--line-strong", "oklch(0.55 0.060 158)");
     ctx.lineWidth = 14;
     ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
 
-    // Subtle inner hairline
-    ctx.strokeStyle = "#1b4233";
+    // Subtle inner hairline from CSS token
+    ctx.strokeStyle = getCssColor("--line", "oklch(0.32 0.055 158)");
     ctx.lineWidth = 2;
     ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
 
     // Accent header text
-    ctx.fillStyle = "#a3e5c9";
+    ctx.fillStyle = getCssColor("--accent", "oklch(0.80 0.170 158)");
     ctx.font = "italic 600 56px Georgia, serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("Placeholder", canvas.width / 2, canvas.height / 2 - 25);
 
     // Subtitle
-    ctx.fillStyle = "#6fa891";
+    ctx.fillStyle = getCssColor("--muted", "oklch(0.76 0.030 158)");
     ctx.font = "400 32px Georgia, serif";
     const sub = label !== "TODO" ? label : "Vertex360";
     ctx.fillText(
@@ -208,7 +228,7 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
       <mesh ref={cardMeshRef} castShadow receiveShadow>
         <extrudeGeometry args={[shape, extrudeSettings]} />
         <meshStandardMaterial
-          color="#16382b"
+          color={resolveCssColorToHex("--surface", "rgb(1, 31, 15)")}
           roughness={0.25}
           metalness={0.15}
         />

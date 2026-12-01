@@ -72,7 +72,7 @@ export function SelectedWork() {
             >
               <div className="flex items-center gap-6 sm:gap-10 min-w-0 flex-1">
                 {/* Number */}
-                <span className="font-mono text-small text-muted w-6 select-none shrink-0">
+                <span className="font-text tabular-nums text-small text-muted w-6 select-none shrink-0">
                   {numStr}
                 </span>
 
@@ -89,7 +89,7 @@ export function SelectedWork() {
                 </span>
 
                 {/* Year */}
-                <span className="font-mono text-small text-muted">
+                <span className="font-text tabular-nums text-small text-muted">
                   {proj.year}
                 </span>
               </div>
