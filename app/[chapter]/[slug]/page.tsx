@@ -28,8 +28,11 @@ export async function generateMetadata({
   const proj = projectBySlug(slug, chapter as ChapterSlug);
   if (!proj) return {};
 
-  const title = `${proj.title} | Dax Soni`;
-  const description = proj.summary || `${proj.title} case study by Dax Soni.`;
+  const cleanTitle = proj.title.replace(/^\[TODO\]\s*/i, "");
+  const title = `${cleanTitle} | Dax Soni`;
+  const description =
+    (proj.summary && proj.summary.replace(/^\[TODO\]\s*/i, "")) ||
+    `${cleanTitle} case study by Dax Soni.`;
   const canonical = `/${proj.chapter}/${proj.slug}/`;
 
   return {
@@ -43,6 +46,12 @@ export async function generateMetadata({
       description,
       url: canonical,
       images: defaultOgImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/og/default.png"],
     },
   };
 }
@@ -91,7 +100,6 @@ export default async function CaseStudyPage({
             world={world}
             className="inline-flex items-center gap-2 text-ui text-muted hover:text-text transition-colors duration-fast focus-visible:outline-2 focus-visible:outline-accent"
           >
-            <span aria-hidden="true">←</span>
             <span>Back to {chapterInfo?.title || proj.chapter}</span>
           </TransitionLink>
         </div>
@@ -210,7 +218,7 @@ export default async function CaseStudyPage({
                 world={world}
                 className="font-display italic text-h3 text-text hover:text-accent transition-colors duration-fast"
               >
-                {nextProject.title} →
+                {nextProject.title}
               </TransitionLink>
             </div>
 

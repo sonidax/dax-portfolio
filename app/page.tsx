@@ -20,6 +20,18 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  openGraph: {
+    title: seoCopy.home.title,
+    description: seoCopy.home.description,
+    url: "/",
+    images: [{ url: "/og/default.png", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: seoCopy.home.title,
+    description: seoCopy.home.description,
+    images: ["/og/default.png"],
+  },
 };
 
 export default function Home() {

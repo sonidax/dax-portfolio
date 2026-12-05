@@ -18,6 +18,12 @@ export const metadata: Metadata = {
     url: "/contact/",
     images: defaultOgImages,
   },
+  twitter: {
+    card: "summary_large_image",
+    title: seoCopy.contact.title,
+    description: seoCopy.contact.description,
+    images: ["/og/default.png"],
+  },
 };
 
 export default function ContactPage() {

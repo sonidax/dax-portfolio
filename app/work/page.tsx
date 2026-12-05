@@ -14,6 +14,12 @@ export const metadata: Metadata = {
     url: "/work/",
     images: defaultOgImages,
   },
+  twitter: {
+    card: "summary_large_image",
+    title: seoCopy.work.title,
+    description: seoCopy.work.description,
+    images: ["/og/default.png"],
+  },
 };
 
 export default function WorkPage() {

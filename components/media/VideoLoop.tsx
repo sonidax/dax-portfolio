@@ -52,12 +52,13 @@ export function VideoLoop({
   }, [src, hasError]);
 
   if (!src || hasError) {
+    const cleanAlt = alt.replace(/^Placeholder:\s*/i, "");
     return (
       <div ref={containerRef} className="relative group">
         <PlaceholderMedia
           type="video"
           aspectRatio={aspectRatio}
-          label={alt !== "Video loop" ? `Placeholder: ${alt}` : undefined}
+          label={alt !== "Video loop" ? `Placeholder: ${cleanAlt}` : undefined}
           className={className}
         />
         {cursorLabel && (

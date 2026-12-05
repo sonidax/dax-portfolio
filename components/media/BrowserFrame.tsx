@@ -12,12 +12,15 @@ export interface BrowserFrameProps {
 
 export function BrowserFrame({
   children,
-  url = "daxsoni.com",
+  url,
   imageSrc,
   imageAlt,
   blurDataURL,
   className = "",
 }: BrowserFrameProps) {
+  const displayUrl =
+    url && !url.includes("example.com") && url !== "daxsoni.com" ? url : "";
+
   return (
     <div
       className={`w-full rounded-[16px] border border-line-strong bg-surface overflow-hidden shadow-sm flex flex-col ${className}`.trim()}
@@ -29,8 +32,8 @@ export function BrowserFrame({
           <span className="w-2.5 h-2.5 rounded-full bg-line-strong opacity-60" />
           <span className="w-2.5 h-2.5 rounded-full bg-line-strong opacity-60" />
         </div>
-        <div className="flex-1 max-w-xs mx-auto px-3 py-0.5 rounded-pill bg-bg border border-line text-center text-[0.75rem] text-muted truncate">
-          {url}
+        <div className="flex-1 max-w-xs mx-auto px-3 py-0.5 min-h-[22px] rounded-pill bg-bg border border-line text-center text-[0.75rem] text-muted truncate">
+          {displayUrl || "\u00A0"}
         </div>
       </div>
 
@@ -39,7 +42,7 @@ export function BrowserFrame({
         {imageSrc ? (
           <ResponsiveImage
             src={imageSrc}
-            alt={imageAlt || `Preview of ${url}`}
+            alt={imageAlt || (displayUrl ? `Preview of ${displayUrl}` : "Website preview")}
             blurDataURL={blurDataURL}
             aspectRatio="aspect-[16/10]"
           />

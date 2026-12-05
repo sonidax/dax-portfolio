@@ -14,6 +14,12 @@ export const metadata: Metadata = {
     url: "/privacy/",
     images: defaultOgImages,
   },
+  twitter: {
+    card: "summary_large_image",
+    title: seoCopy.privacy.title,
+    description: seoCopy.privacy.description,
+    images: ["/og/default.png"],
+  },
 };
 
 export default function PrivacyPage() {

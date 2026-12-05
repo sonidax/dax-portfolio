@@ -6,9 +6,10 @@ export default function robots(): MetadataRoute.Robots {
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
   return {
+    // REMOVE BEFORE LAUNCH
     rules: {
       userAgent: "*",
-      allow: "/",
+      disallow: "/",
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   };

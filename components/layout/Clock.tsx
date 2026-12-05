@@ -32,8 +32,12 @@ export function Clock({ className = "", city = layoutCopy.clock.city }: ClockPro
 
   if (!timeString) {
     return (
-      <span className={`inline-flex items-center text-ui text-muted ${className}`.trim()} aria-hidden="true">
-        <span className="opacity-0">{city} 00:00</span>
+      <span
+        className={`inline-flex items-center text-ui text-muted ${className}`.trim()}
+        aria-label={`${city} local time`}
+      >
+        <span>{city}</span>
+        <span className="ml-2 font-medium text-text tabular-nums">--:--</span>
       </span>
     );
   }

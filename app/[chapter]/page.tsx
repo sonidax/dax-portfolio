@@ -45,6 +45,12 @@ export async function generateMetadata({
       url: `/${chapter}/`,
       images: defaultOgImages,
     },
+    twitter: {
+      card: "summary_large_image",
+      title: seo.title,
+      description: seo.description,
+      images: ["/og/default.png"],
+    },
   };
 }
 
@@ -297,7 +303,7 @@ export default async function ChapterPage({
                   {other.title}
                 </span>
                 <span className="text-small text-muted flex items-center gap-1 mt-4">
-                  Explore chapter <span aria-hidden="true">→</span>
+                  Explore chapter
                 </span>
               </TransitionLink>
             ))}

@@ -16,6 +16,12 @@ export const metadata: Metadata = {
     url: "/about/",
     images: defaultOgImages,
   },
+  twitter: {
+    card: "summary_large_image",
+    title: seoCopy.about.title,
+    description: seoCopy.about.description,
+    images: ["/og/default.png"],
+  },
 };
 
 export default function AboutPage() {
