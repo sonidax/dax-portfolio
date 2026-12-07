@@ -14,7 +14,7 @@
     "check:content": "node scripts/check-content.mjs",
     "optimize:media": "node scripts/optimize-media.mjs",
     "capture:screens": "node scripts/capture-screens.mjs",
-    "preview:functions": "next build && wrangler pages dev out"
+    "preview:worker": "next build && wrangler dev"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

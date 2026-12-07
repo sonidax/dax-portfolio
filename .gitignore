@@ -42,8 +42,9 @@ yarn-error.log*
 media-src/
 portfolio-plan/
 
-# vercel
+# vercel / wrangler
 .vercel
+.wrangler/
 
 # typescript
 *.tsbuildinfo
