@@ -8,6 +8,8 @@ export interface VideoLoopProps {
   poster?: string;
   alt?: string;
   aspectRatio?: string;
+  width?: number;
+  height?: number;
   className?: string;
   cursorLabel?: string;
 }
@@ -17,6 +19,8 @@ export function VideoLoop({
   poster,
   alt = "Video loop",
   aspectRatio = "aspect-[9/16]",
+  width,
+  height,
   className = "",
   cursorLabel,
 }: VideoLoopProps) {
@@ -70,10 +74,15 @@ export function VideoLoop({
     );
   }
 
+  const hasDimensions = Boolean(width && height);
+  const ratioStyle = hasDimensions ? { aspectRatio: `${width} / ${height}` } : undefined;
+  const ratioClass = hasDimensions ? "" : aspectRatio;
+
   return (
     <div
       ref={containerRef}
-      className={`relative w-full ${aspectRatio} rounded-[16px] overflow-hidden border border-line-strong bg-surface ${className}`.trim()}
+      style={ratioStyle}
+      className={`relative w-full ${ratioClass} rounded-[16px] overflow-hidden border border-line-strong bg-surface ${className}`.trim()}
     >
       <video
         ref={videoRef}
@@ -85,7 +94,7 @@ export function VideoLoop({
         preload="metadata"
         onError={() => setHasError(true)}
         aria-label={alt}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-contain"
       />
       {cursorLabel && (
         <span className="absolute top-4 right-4 text-small px-3 py-1 rounded-pill bg-bg/80 text-text border border-line select-none backdrop-blur-sm pointer-events-none">

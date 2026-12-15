@@ -57,49 +57,85 @@ async function processImage(srcPath, outDir, baseName) {
   console.log(`    ✓ Wrote blur placeholder data URL (${blurDataURL.length} chars)`);
 }
 
-function processVideo(srcPath, outDir, baseName) {
-  console.log(`  Processing video: ${path.basename(srcPath)}`);
+function toSlug(name) {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
-  const outVideoPath = path.join(outDir, `${baseName}.mp4`);
-  const outPosterPath = path.join(outDir, `${baseName}-poster.webp`);
+function probeVideo(srcPath) {
+  const raw = execSync(
+    `ffprobe -v quiet -print_format json -show_format -show_streams "${srcPath}"`
+  ).toString();
+  const parsed = JSON.parse(raw);
+  const videoStream = parsed.streams.find((s) => s.codec_type === "video");
+  const audioStream = parsed.streams.find((s) => s.codec_type === "audio");
+  return {
+    width: videoStream?.width || 1280,
+    height: videoStream?.height || 720,
+    duration: Number(parsed.format?.duration || 0),
+    hasAudio: Boolean(audioStream),
+  };
+}
+
+function processVideo(srcPath, outDir, baseName) {
+  const slug = toSlug(baseName);
+  console.log(`  Processing video: ${path.basename(srcPath)} -> ${slug}.mp4`);
+
+  const info = probeVideo(srcPath);
+  const isVertical = info.height > info.width;
+  const scaleFilter = isVertical ? "scale=720:-2" : "scale=-2:720";
+  let trimmed = info.duration > 20;
+
+  const outVideoPath = path.join(outDir, `${slug}.mp4`);
+  const outPosterPath = path.join(outDir, `${slug}-poster.webp`);
 
   let crf = 26;
   let success = false;
 
-  while (crf <= 32 && !success) {
-    console.log(`    Encoding with CRF ${crf}...`);
-    const cmd = `ffmpeg -y -i "${srcPath}" -vf "scale=-2:720" -c:v libx264 -crf ${crf} -preset slow -pix_fmt yuv420p -movflags +faststart -an "${outVideoPath}"`;
+  while (crf <= 30 && !success) {
+    const trimFlag = trimmed ? "-t 15" : "";
+    console.log(`    Encoding (${isVertical ? "vertical" : "horizontal"}, CRF ${crf}${trimmed ? ", trimmed 15s" : ""})...`);
+    const cmd = `ffmpeg -y -i "${srcPath}" ${trimFlag} -vf "${scaleFilter}" -c:v libx264 -crf ${crf} -preset slow -pix_fmt yuv420p -movflags +faststart -an "${outVideoPath}"`;
     try {
       execSync(cmd, { stdio: "ignore" });
     } catch (err) {
-      console.error(`    ✖ ffmpeg error on ${baseName}:`, err.message);
+      console.error(`    ✖ ffmpeg error on ${slug}:`, err.message);
       return;
     }
 
     const stats = fs.statSync(outVideoPath);
     if (stats.size <= MAX_VIDEO_BYTES) {
       const mb = (stats.size / (1024 * 1024)).toFixed(2);
-      console.log(`    ✓ Wrote ${baseName}.mp4 (${mb} MB, target <= 8 MB)`);
+      console.log(`    ✓ Wrote ${slug}.mp4 (${mb} MB, target <= 8 MB)`);
       success = true;
-    } else {
+    } else if (crf < 30) {
       const mb = (stats.size / (1024 * 1024)).toFixed(2);
       console.warn(`    ⚠ Video size ${mb} MB exceeds 8 MB with CRF ${crf}. Raising CRF...`);
-      crf += 2;
+      crf += 1;
+    } else if (!trimmed) {
+      console.warn(`    ⚠ Video exceeds 8 MB at CRF 30. Trimming to first 15 seconds...`);
+      trimmed = true;
+      crf = 26;
+    } else {
+      break;
     }
   }
 
   if (!success) {
     const stats = fs.statSync(outVideoPath);
     const mb = (stats.size / (1024 * 1024)).toFixed(2);
-    console.warn(`    ⚠ Video remains ${mb} MB after CRF 32. Consider trimming the loop.`);
+    console.warn(`    ⚠ Video remains ${mb} MB after CRF 30 and 15s trim.`);
   }
 
-  // Extract poster frame at 1 second
-  console.log(`    Extracting poster frame at 1s...`);
-  const posterCmd = `ffmpeg -y -ss 00:00:01 -i "${srcPath}" -frames:v 1 -c:v libwebp "${outPosterPath}"`;
+  // Extract poster frame at 1 second (0.5s if video is shorter)
+  const posterTs = info.duration < 1 ? "00:00:00.500" : "00:00:01";
+  console.log(`    Extracting poster frame at ${posterTs}...`);
+  const posterCmd = `ffmpeg -y -ss ${posterTs} -i "${srcPath}" -frames:v 1 -vf "${scaleFilter}" -c:v libwebp "${outPosterPath}"`;
   try {
     execSync(posterCmd, { stdio: "ignore" });
-    console.log(`    ✓ Wrote ${baseName}-poster.webp`);
+    console.log(`    ✓ Wrote ${slug}-poster.webp`);
   } catch (err) {
     console.error(`    ✖ Error generating poster:`, err.message);
   }
@@ -125,13 +161,14 @@ async function main() {
       fs.mkdirSync(chapterOutDir, { recursive: true });
     }
 
-    const files = fs.readdirSync(chapterSrcDir);
+    const files = fs.readdirSync(chapterSrcDir).sort();
     if (files.length === 0) {
       continue;
     }
 
     console.log(`\nProcessing chapter: ${chapter} (${files.length} source file(s))`);
 
+    let videoCount = 0;
     for (const file of files) {
       const ext = path.extname(file).toLowerCase();
       const baseName = path.basename(file, ext);
@@ -139,7 +176,12 @@ async function main() {
 
       if ([".jpg", ".jpeg", ".png", ".webp", ".avif"].includes(ext)) {
         await processImage(filePath, chapterOutDir, baseName);
-      } else if ([".mp4", ".mov", ".m4v", ".webm"].includes(ext)) {
+      } else if ([".mp4", ".mov", ".m4v", ".webm", ".mkv"].includes(ext)) {
+        if (videoCount >= 8) {
+          console.log(`  Skipping extra video (>8): ${file}`);
+          continue;
+        }
+        videoCount += 1;
         processVideo(filePath, chapterOutDir, baseName);
       }
     }

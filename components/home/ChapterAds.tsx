@@ -10,25 +10,17 @@ export function ChapterAds() {
   const { chapterAds } = homeCopy;
   const adsProjects = projectsByChapter("ai-ads");
 
-  interface ShowcaseItem {
-    id: string;
-    src?: string;
-    poster?: string;
-    label: string;
-  }
-
-  // Use projects from content model, or supplement with placeholders to fill 5 showcase cards
-  const showcaseItems: ShowcaseItem[] = [
-    ...adsProjects.map((p) => ({
+  const showcaseItems = adsProjects.map((p) => {
+    const videoMedia = p.media.find((m) => m.type === "video") || p.cover;
+    return {
       id: p.slug,
-      src: p.cover?.src,
-      poster: p.cover?.poster,
-      label: p.title,
-    })),
-    { id: "product-showcase", label: "Placeholder: Premium product showcase" },
-    { id: "ugc-commercial", label: "Placeholder: UGC commercial ad" },
-    { id: "social-creative", label: "Placeholder: Short-form social creative" },
-  ].slice(0, 5);
+      src: videoMedia.src,
+      poster: videoMedia.poster || p.cover.src,
+      width: videoMedia.width,
+      height: videoMedia.height,
+      alt: videoMedia.alt || p.title,
+    };
+  });
 
   return (
     <section
@@ -55,20 +47,26 @@ export function ChapterAds() {
       {/* Sideways video showcase (FR-21) */}
       <div className="w-full -mx-4 sm:-mx-6 md:-mx-12 px-4 sm:px-6 md:px-12">
         <SidewaysShowcase direction="rtl">
-          {showcaseItems.map((item) => (
-            <div
-              key={item.id}
-              className="w-[260px] sm:w-[300px] shrink-0 snap-start"
-            >
-              <VideoLoop
-                src={item.src}
-                poster={item.poster}
-                aspectRatio="aspect-[9/16]"
-                cursorLabel={chapterAds.cursorLabel}
-                alt={item.label}
-              />
-            </div>
-          ))}
+          {showcaseItems.map((item) => {
+            const isHorizontal = item.width >= item.height;
+            return (
+              <div
+                key={item.id}
+                className={`${
+                  isHorizontal ? "w-[300px] sm:w-[440px]" : "w-[260px] sm:w-[300px]"
+                } shrink-0 snap-start`}
+              >
+                <VideoLoop
+                  src={item.src}
+                  poster={item.poster}
+                  width={item.width}
+                  height={item.height}
+                  cursorLabel={chapterAds.cursorLabel}
+                  alt={item.alt}
+                />
+              </div>
+            );
+          })}
         </SidewaysShowcase>
       </div>
 

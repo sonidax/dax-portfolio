@@ -131,24 +131,34 @@ export default async function ChapterPage({
               {copy.slug === "ai-ads" && (
                 <div className="w-full -mx-4 sm:-mx-6 md:-mx-12 px-4 sm:px-6 md:px-12">
                   <SidewaysShowcase direction="rtl">
-                    {projects.map((proj) => (
-                      <Link
-                        key={proj.slug}
-                        href={`/ai-ads/${proj.slug}/`}
-                        className="group w-[260px] sm:w-[320px] shrink-0 snap-start flex flex-col gap-3 focus-visible:outline-2 focus-visible:outline-accent"
-                      >
-                        <VideoLoop
-                          src={proj.cover?.src}
-                          poster={proj.cover?.poster}
-                          aspectRatio="aspect-[9/16]"
-                          cursorLabel="Play"
-                          alt={proj.cover?.alt || proj.title}
-                        />
-                        <span className="font-display text-ui font-medium text-text group-hover:text-accent transition-colors duration-fast">
-                          {proj.title}
-                        </span>
-                      </Link>
-                    ))}
+                    {projects.map((proj) => {
+                      const videoMedia =
+                        proj.media.find((m) => m.type === "video") || proj.cover;
+                      const isHorizontal = videoMedia.width >= videoMedia.height;
+                      return (
+                        <Link
+                          key={proj.slug}
+                          href={`/ai-ads/${proj.slug}/`}
+                          className={`group ${
+                            isHorizontal
+                              ? "w-[300px] sm:w-[440px]"
+                              : "w-[260px] sm:w-[320px]"
+                          } shrink-0 snap-start flex flex-col gap-3 focus-visible:outline-2 focus-visible:outline-accent`}
+                        >
+                          <VideoLoop
+                            src={videoMedia.src}
+                            poster={videoMedia.poster || proj.cover.src}
+                            width={videoMedia.width}
+                            height={videoMedia.height}
+                            cursorLabel="Play"
+                            alt={videoMedia.alt || proj.title}
+                          />
+                          <span className="font-display text-ui font-medium text-text group-hover:text-accent transition-colors duration-fast">
+                            {proj.title}
+                          </span>
+                        </Link>
+                      );
+                    })}
                   </SidewaysShowcase>
                 </div>
               )}
