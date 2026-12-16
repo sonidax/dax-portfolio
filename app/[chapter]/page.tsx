@@ -9,8 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { TextLink } from "@/components/ui/TextLink";
 import { TransitionLink } from "@/components/layout/TransitionLink";
 import { WorldSetter } from "@/components/layout/WorldSetter";
-import { SidewaysShowcase } from "@/components/media/SidewaysShowcase";
-import { VideoLoop } from "@/components/media/VideoLoop";
+import { AdsGallery } from "@/components/media/AdsGallery";
 import { BrowserFrame } from "@/components/media/BrowserFrame";
 import { PhoneFrame } from "@/components/media/PhoneFrame";
 import { PlaceholderMedia } from "@/components/media/PlaceholderMedia";
@@ -127,40 +126,26 @@ export default async function ChapterPage({
             <p className="text-muted text-body">{sharedChaptersCopy.emptyGallery}</p>
           ) : (
             <>
-              {/* 1. AI Ads Gallery: Sideways Showcase (FR-21) */}
+              {/* 1. AI Ads Gallery: Sideways Showcase (FR-21 + FR-22) */}
               {copy.slug === "ai-ads" && (
-                <div className="w-full -mx-4 sm:-mx-6 md:-mx-12 px-4 sm:px-6 md:px-12">
-                  <SidewaysShowcase direction="rtl">
-                    {projects.map((proj) => {
-                      const videoMedia =
-                        proj.media.find((m) => m.type === "video") || proj.cover;
-                      const isHorizontal = videoMedia.width >= videoMedia.height;
-                      return (
-                        <Link
-                          key={proj.slug}
-                          href={`/ai-ads/${proj.slug}/`}
-                          className={`group ${
-                            isHorizontal
-                              ? "w-[300px] sm:w-[440px]"
-                              : "w-[260px] sm:w-[320px]"
-                          } shrink-0 snap-start flex flex-col gap-3 focus-visible:outline-2 focus-visible:outline-accent`}
-                        >
-                          <VideoLoop
-                            src={videoMedia.src}
-                            poster={videoMedia.poster || proj.cover.src}
-                            width={videoMedia.width}
-                            height={videoMedia.height}
-                            cursorLabel="Play"
-                            alt={videoMedia.alt || proj.title}
-                          />
-                          <span className="font-display text-ui font-medium text-text group-hover:text-accent transition-colors duration-fast">
-                            {proj.title}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </SidewaysShowcase>
-                </div>
+                <AdsGallery
+                  items={projects.map((proj) => {
+                    const videoMedia =
+                      proj.media.find((m) => m.type === "video") || proj.cover;
+                    return {
+                      slug: proj.slug,
+                      title: proj.title,
+                      type: proj.type,
+                      year: proj.year,
+                      src: videoMedia.src,
+                      fullSrc: videoMedia.fullSrc,
+                      poster: videoMedia.poster || proj.cover.src,
+                      width: videoMedia.width,
+                      height: videoMedia.height,
+                      alt: videoMedia.alt || proj.title,
+                    };
+                  })}
+                />
               )}
 
               {/* 2. Websites Gallery: Browser Frame Grid */}

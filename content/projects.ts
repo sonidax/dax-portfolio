@@ -3,6 +3,7 @@ export type Chapter = 'ai-ads' | 'websites' | 'digital-cards' | 'trading';
 export type MediaRef = {
   type: 'video' | 'image';
   src: string;            // e.g. /media/ai-ads/royal-collection.mp4
+  fullSrc?: string;       // optional sound version for viewer
   poster?: string;        // required for video
   width: number;
   height: number;
@@ -47,6 +48,7 @@ export const projects: Project[] = [
       {
         type: "video",
         src: "/media/ai-ads/1003.mp4",
+        fullSrc: "/media/ai-ads/1003-full.mp4",
         poster: "/media/ai-ads/1003-poster.webp",
         width: 1280,
         height: 720,
@@ -74,6 +76,7 @@ export const projects: Project[] = [
       {
         type: "video",
         src: "/media/ai-ads/1018.mp4",
+        fullSrc: "/media/ai-ads/1018-full.mp4",
         poster: "/media/ai-ads/1018-poster.webp",
         width: 1280,
         height: 720,
@@ -101,6 +104,7 @@ export const projects: Project[] = [
       {
         type: "video",
         src: "/media/ai-ads/1031.mp4",
+        fullSrc: "/media/ai-ads/1031-full.mp4",
         poster: "/media/ai-ads/1031-poster.webp",
         width: 1280,
         height: 720,
@@ -111,31 +115,60 @@ export const projects: Project[] = [
     order: 3,
   },
   {
-    slug: "1120",
+    slug: "beacon",
     chapter: "ai-ads",
-    title: "1120",
+    title: "Beacon",
     type: "AI ad",
     year: 2026,
     summary: "",
     cover: {
       type: "image",
-      src: "/media/ai-ads/1120-poster.webp",
+      src: "/media/ai-ads/beacon-poster.webp",
       width: 1280,
       height: 720,
-      alt: "Video: 1120",
+      alt: "Video: Beacon",
     },
     media: [
       {
         type: "video",
-        src: "/media/ai-ads/1120.mp4",
-        poster: "/media/ai-ads/1120-poster.webp",
+        src: "/media/ai-ads/beacon.mp4",
+        fullSrc: "/media/ai-ads/beacon-full.mp4",
+        poster: "/media/ai-ads/beacon-poster.webp",
         width: 1280,
         height: 720,
-        alt: "Video: 1120",
+        alt: "Video: Beacon",
       },
     ],
     featured: false,
     order: 4,
+  },
+  {
+    slug: "creating-luxury-jewelry-commercial-202608232352-gwr-video-mvp",
+    chapter: "ai-ads",
+    title: "Creating Luxury Jewelry Commercial 202608232352 Gwr Video Mvp",
+    type: "AI ad",
+    year: 2026,
+    summary: "",
+    cover: {
+      type: "image",
+      src: "/media/ai-ads/creating-luxury-jewelry-commercial-202608232352-gwr-video-mvp-poster.webp",
+      width: 1280,
+      height: 720,
+      alt: "Video: Creating Luxury Jewelry Commercial 202608232352 Gwr Video Mvp",
+    },
+    media: [
+      {
+        type: "video",
+        src: "/media/ai-ads/creating-luxury-jewelry-commercial-202608232352-gwr-video-mvp.mp4",
+        fullSrc: "/media/ai-ads/creating-luxury-jewelry-commercial-202608232352-gwr-video-mvp-full.mp4",
+        poster: "/media/ai-ads/creating-luxury-jewelry-commercial-202608232352-gwr-video-mvp-poster.webp",
+        width: 1280,
+        height: 720,
+        alt: "Video: Creating Luxury Jewelry Commercial 202608232352 Gwr Video Mvp",
+      },
+    ],
+    featured: true,
+    order: 5,
   },
   {
     slug: "omega-speedmaster-watch-commerci-20260913183303-gwr-video-mvp-1",
@@ -155,37 +188,11 @@ export const projects: Project[] = [
       {
         type: "video",
         src: "/media/ai-ads/omega-speedmaster-watch-commerci-20260913183303-gwr-video-mvp-1.mp4",
+        fullSrc: "/media/ai-ads/omega-speedmaster-watch-commerci-20260913183303-gwr-video-mvp-1-full.mp4",
         poster: "/media/ai-ads/omega-speedmaster-watch-commerci-20260913183303-gwr-video-mvp-1-poster.webp",
         width: 1280,
         height: 720,
         alt: "Video: Omega Speedmaster Watch Commerci 20260913183303 Gwr Video Mvp 1",
-      },
-    ],
-    featured: true,
-    order: 5,
-  },
-  {
-    slug: "ruby-necklace-jewelry-campaign-v-202608232351-gwr-video-mvp",
-    chapter: "ai-ads",
-    title: "Ruby Necklace Jewelry Campaign V 202608232351 Gwr Video Mvp",
-    type: "AI ad",
-    year: 2026,
-    summary: "",
-    cover: {
-      type: "image",
-      src: "/media/ai-ads/ruby-necklace-jewelry-campaign-v-202608232351-gwr-video-mvp-poster.webp",
-      width: 1280,
-      height: 720,
-      alt: "Video: Ruby Necklace Jewelry Campaign V 202608232351 Gwr Video Mvp",
-    },
-    media: [
-      {
-        type: "video",
-        src: "/media/ai-ads/ruby-necklace-jewelry-campaign-v-202608232351-gwr-video-mvp.mp4",
-        poster: "/media/ai-ads/ruby-necklace-jewelry-campaign-v-202608232351-gwr-video-mvp-poster.webp",
-        width: 1280,
-        height: 720,
-        alt: "Video: Ruby Necklace Jewelry Campaign V 202608232351 Gwr Video Mvp",
       },
     ],
     featured: true,
@@ -209,6 +216,7 @@ export const projects: Project[] = [
       {
         type: "video",
         src: "/media/ai-ads/watermark-removed-light-rotating-around-luxury-watch-20260918002836.mp4",
+        fullSrc: "/media/ai-ads/watermark-removed-light-rotating-around-luxury-watch-20260918002836-full.mp4",
         poster: "/media/ai-ads/watermark-removed-light-rotating-around-luxury-watch-20260918002836-poster.webp",
         width: 1280,
         height: 720,
@@ -236,6 +244,7 @@ export const projects: Project[] = [
       {
         type: "video",
         src: "/media/ai-ads/watermark-removed-sneakers-showcased-in-commercial-20260913234015.mp4",
+        fullSrc: "/media/ai-ads/watermark-removed-sneakers-showcased-in-commercial-20260913234015-full.mp4",
         poster: "/media/ai-ads/watermark-removed-sneakers-showcased-in-commercial-20260913234015-poster.webp",
         width: 1280,
         height: 720,

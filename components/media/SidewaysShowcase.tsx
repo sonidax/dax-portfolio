@@ -83,11 +83,11 @@ export function SidewaysShowcase({
     >
       <div
         ref={trackRef}
-        className="flex gap-6 overflow-x-auto lg:overflow-visible snap-x snap-mandatory lg:snap-none pb-4 lg:pb-0 scrollbar-none"
+        className="flex gap-4 lg:gap-6 overflow-x-auto lg:overflow-visible snap-x snap-mandatory lg:snap-none pb-4 lg:pb-0 scrollbar-none"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {React.Children.map(children, (child) => (
-          <div className="shrink-0 snap-start w-[260px] sm:w-[300px] md:w-[340px]">
+          <div className="shrink-0 snap-start">
             {child}
           </div>
         ))}

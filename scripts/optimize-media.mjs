@@ -14,6 +14,7 @@ const outBaseDir = path.join(rootDir, "public", "media");
 const CHAPTERS = ["ai-ads", "websites", "digital-cards", "trading"];
 const IMAGE_WIDTHS = [640, 1280, 1920];
 const MAX_VIDEO_BYTES = 8 * 1024 * 1024; // 8 MB
+const MAX_FULL_VIDEO_BYTES = 20 * 1024 * 1024; // 20 MB
 
 async function processImage(srcPath, outDir, baseName) {
   console.log(`  Processing image: ${path.basename(srcPath)}`);
@@ -90,54 +91,97 @@ function processVideo(srcPath, outDir, baseName) {
 
   const outVideoPath = path.join(outDir, `${slug}.mp4`);
   const outPosterPath = path.join(outDir, `${slug}-poster.webp`);
+  const outFullVideoPath = path.join(outDir, `${slug}-full.mp4`);
 
-  let crf = 26;
-  let success = false;
+  if (!fs.existsSync(outVideoPath)) {
+    let crf = 26;
+    let success = false;
 
-  while (crf <= 30 && !success) {
-    const trimFlag = trimmed ? "-t 15" : "";
-    console.log(`    Encoding (${isVertical ? "vertical" : "horizontal"}, CRF ${crf}${trimmed ? ", trimmed 15s" : ""})...`);
-    const cmd = `ffmpeg -y -i "${srcPath}" ${trimFlag} -vf "${scaleFilter}" -c:v libx264 -crf ${crf} -preset slow -pix_fmt yuv420p -movflags +faststart -an "${outVideoPath}"`;
+    while (crf <= 30 && !success) {
+      const trimFlag = trimmed ? "-t 15" : "";
+      console.log(`    Encoding (${isVertical ? "vertical" : "horizontal"}, CRF ${crf}${trimmed ? ", trimmed 15s" : ""})...`);
+      const cmd = `ffmpeg -y -i "${srcPath}" ${trimFlag} -vf "${scaleFilter}" -c:v libx264 -crf ${crf} -preset slow -pix_fmt yuv420p -movflags +faststart -an "${outVideoPath}"`;
+      try {
+        execSync(cmd, { stdio: "ignore" });
+      } catch (err) {
+        console.error(`    ✖ ffmpeg error on ${slug}:`, err.message);
+        return;
+      }
+
+      const stats = fs.statSync(outVideoPath);
+      if (stats.size <= MAX_VIDEO_BYTES) {
+        const mb = (stats.size / (1024 * 1024)).toFixed(2);
+        console.log(`    ✓ Wrote ${slug}.mp4 (${mb} MB, target <= 8 MB)`);
+        success = true;
+      } else if (crf < 30) {
+        const mb = (stats.size / (1024 * 1024)).toFixed(2);
+        console.warn(`    ⚠ Video size ${mb} MB exceeds 8 MB with CRF ${crf}. Raising CRF...`);
+        crf += 1;
+      } else if (!trimmed) {
+        console.warn(`    ⚠ Video exceeds 8 MB at CRF 30. Trimming to first 15 seconds...`);
+        trimmed = true;
+        crf = 26;
+      } else {
+        break;
+      }
+    }
+
+    if (!success) {
+      const stats = fs.statSync(outVideoPath);
+      const mb = (stats.size / (1024 * 1024)).toFixed(2);
+      console.warn(`    ⚠ Video remains ${mb} MB after CRF 30 and 15s trim.`);
+    }
+  } else {
+    console.log(`    ✓ Keeping existing silent preview ${slug}.mp4`);
+  }
+
+  // Extract poster frame at 1 second (0.5s if video is shorter) if not already present
+  if (!fs.existsSync(outPosterPath)) {
+    const posterTs = info.duration < 1 ? "00:00:00.500" : "00:00:01";
+    console.log(`    Extracting poster frame at ${posterTs}...`);
+    const posterCmd = `ffmpeg -y -ss ${posterTs} -i "${srcPath}" -frames:v 1 -vf "${scaleFilter}" -c:v libwebp "${outPosterPath}"`;
     try {
-      execSync(cmd, { stdio: "ignore" });
+      execSync(posterCmd, { stdio: "ignore" });
+      console.log(`    ✓ Wrote ${slug}-poster.webp`);
     } catch (err) {
-      console.error(`    ✖ ffmpeg error on ${slug}:`, err.message);
-      return;
-    }
-
-    const stats = fs.statSync(outVideoPath);
-    if (stats.size <= MAX_VIDEO_BYTES) {
-      const mb = (stats.size / (1024 * 1024)).toFixed(2);
-      console.log(`    ✓ Wrote ${slug}.mp4 (${mb} MB, target <= 8 MB)`);
-      success = true;
-    } else if (crf < 30) {
-      const mb = (stats.size / (1024 * 1024)).toFixed(2);
-      console.warn(`    ⚠ Video size ${mb} MB exceeds 8 MB with CRF ${crf}. Raising CRF...`);
-      crf += 1;
-    } else if (!trimmed) {
-      console.warn(`    ⚠ Video exceeds 8 MB at CRF 30. Trimming to first 15 seconds...`);
-      trimmed = true;
-      crf = 26;
-    } else {
-      break;
+      console.error(`    ✖ Error generating poster:`, err.message);
     }
   }
 
-  if (!success) {
-    const stats = fs.statSync(outVideoPath);
-    const mb = (stats.size / (1024 * 1024)).toFixed(2);
-    console.warn(`    ⚠ Video remains ${mb} MB after CRF 30 and 15s trim.`);
-  }
+  // Full sound version (<slug>-full.mp4) when source has audio, max 20 MB, CRF 24..30, no trimming
+  if (info.hasAudio) {
+    let fullCrf = 24;
+    let fullSuccess = false;
 
-  // Extract poster frame at 1 second (0.5s if video is shorter)
-  const posterTs = info.duration < 1 ? "00:00:00.500" : "00:00:01";
-  console.log(`    Extracting poster frame at ${posterTs}...`);
-  const posterCmd = `ffmpeg -y -ss ${posterTs} -i "${srcPath}" -frames:v 1 -vf "${scaleFilter}" -c:v libwebp "${outPosterPath}"`;
-  try {
-    execSync(posterCmd, { stdio: "ignore" });
-    console.log(`    ✓ Wrote ${slug}-poster.webp`);
-  } catch (err) {
-    console.error(`    ✖ Error generating poster:`, err.message);
+    while (fullCrf <= 30 && !fullSuccess) {
+      console.log(`    Encoding full sound version (CRF ${fullCrf})...`);
+      const fullCmd = `ffmpeg -y -i "${srcPath}" -vf "${scaleFilter}" -c:v libx264 -crf ${fullCrf} -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k "${outFullVideoPath}"`;
+      try {
+        execSync(fullCmd, { stdio: "ignore" });
+      } catch (err) {
+        console.error(`    ✖ ffmpeg error on ${slug}-full:`, err.message);
+        break;
+      }
+
+      const fullStats = fs.statSync(outFullVideoPath);
+      const fullMb = (fullStats.size / (1024 * 1024)).toFixed(2);
+      if (fullStats.size <= MAX_FULL_VIDEO_BYTES) {
+        console.log(`    ✓ Wrote ${slug}-full.mp4 (${fullMb} MB, target <= 20 MB)`);
+        fullSuccess = true;
+      } else {
+        console.warn(`    ⚠ Full video size ${fullMb} MB exceeds 20 MB with CRF ${fullCrf}. Raising CRF...`);
+        fullCrf += 1;
+      }
+    }
+
+    if (!fullSuccess) {
+      if (fs.existsSync(outFullVideoPath)) {
+        fs.unlinkSync(outFullVideoPath);
+      }
+      console.warn(`    ✖ Skipped ${slug}-full.mp4 (exceeds 20 MB even at CRF 30; no trimming allowed)`);
+    }
+  } else {
+    console.log(`    - No audio track in source; skipping ${slug}-full.mp4`);
   }
 }
 

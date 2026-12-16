@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PlaceholderMedia } from "@/components/media/PlaceholderMedia";
+import { VIDEO_VIEWER_EVENT } from "@/components/media/VideoViewer";
 
 export interface VideoLoopProps {
   src?: string;
@@ -35,23 +36,35 @@ export function VideoLoop({
     const container = containerRef.current;
     if (!video || !container) return;
 
+    let isInView = false;
+
+    const syncPlayState = () => {
+      const viewerOpen = Boolean(
+        (window as Window & { __daxVideoViewerOpen?: boolean }).__daxVideoViewerOpen
+      );
+      if (isInView && !viewerOpen) {
+        video.play().catch(() => {
+          // Autoplay could be blocked by browser policy
+        });
+      } else {
+        video.pause();
+      }
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          video.play().catch(() => {
-            // Autoplay could be blocked by browser policy
-          });
-        } else {
-          video.pause();
-        }
+        isInView = entry.isIntersecting;
+        syncPlayState();
       },
       { threshold: 0.1 }
     );
 
     observer.observe(container);
+    window.addEventListener(VIDEO_VIEWER_EVENT, syncPlayState);
 
     return () => {
       observer.disconnect();
+      window.removeEventListener(VIDEO_VIEWER_EVENT, syncPlayState);
     };
   }, [src, hasError]);
 

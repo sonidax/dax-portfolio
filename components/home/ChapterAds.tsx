@@ -1,20 +1,29 @@
 "use client";
 
+import { useState, useRef } from "react";
 import { homeCopy } from "@/content/copy/home";
 import { projectsByChapter } from "@/content/projects";
 import { SidewaysShowcase } from "@/components/media/SidewaysShowcase";
-import { VideoLoop } from "@/components/media/VideoLoop";
+import { VideoCard } from "@/components/media/VideoCard";
+import { VideoViewer, VideoViewerItem } from "@/components/media/VideoViewer";
 import { TransitionLink } from "@/components/layout/TransitionLink";
 
 export function ChapterAds() {
   const { chapterAds } = homeCopy;
   const adsProjects = projectsByChapter("ai-ads");
 
-  const showcaseItems = adsProjects.map((p) => {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const showcaseItems: VideoViewerItem[] = adsProjects.map((p) => {
     const videoMedia = p.media.find((m) => m.type === "video") || p.cover;
     return {
-      id: p.slug,
+      slug: p.slug,
+      title: p.title,
+      type: p.type,
+      year: p.year,
       src: videoMedia.src,
+      fullSrc: videoMedia.fullSrc,
       poster: videoMedia.poster || p.cover.src,
       width: videoMedia.width,
       height: videoMedia.height,
@@ -44,31 +53,45 @@ export function ChapterAds() {
         </p>
       </div>
 
-      {/* Sideways video showcase (FR-21) */}
+      {/* Sideways video showcase (FR-21 + FR-22) */}
       <div className="w-full -mx-4 sm:-mx-6 md:-mx-12 px-4 sm:px-6 md:px-12">
         <SidewaysShowcase direction="rtl">
-          {showcaseItems.map((item) => {
+          {showcaseItems.map((item, idx) => {
             const isHorizontal = item.width >= item.height;
             return (
               <div
-                key={item.id}
-                className={`${
-                  isHorizontal ? "w-[300px] sm:w-[440px]" : "w-[260px] sm:w-[300px]"
-                } shrink-0 snap-start`}
+                key={item.slug}
+                className={
+                  isHorizontal
+                    ? "w-[300px] sm:w-[420px] lg:w-[460px]"
+                    : "w-[240px] sm:w-[280px]"
+                }
               >
-                <VideoLoop
+                <VideoCard
+                  title={item.title}
                   src={item.src}
                   poster={item.poster}
                   width={item.width}
                   height={item.height}
-                  cursorLabel={chapterAds.cursorLabel}
                   alt={item.alt}
+                  onOpen={(btnEl) => {
+                    triggerRef.current = btnEl;
+                    setActiveIndex(idx);
+                  }}
                 />
               </div>
             );
           })}
         </SidewaysShowcase>
       </div>
+
+      <VideoViewer
+        items={showcaseItems}
+        activeIndex={activeIndex}
+        onClose={() => setActiveIndex(null)}
+        onChangeIndex={(idx) => setActiveIndex(idx)}
+        triggerRef={triggerRef}
+      />
 
       {/* Chapter link */}
       <div className="flex items-center justify-start md:justify-end pt-4">

@@ -9,6 +9,7 @@ import { TextLink } from "@/components/ui/TextLink";
 import { TransitionLink } from "@/components/layout/TransitionLink";
 import { ResponsiveImage } from "@/components/media/ResponsiveImage";
 import { VideoLoop } from "@/components/media/VideoLoop";
+import { CaseStudyVideo } from "@/components/media/CaseStudyVideo";
 
 export const dynamicParams = false;
 
@@ -141,29 +142,52 @@ export default async function CaseStudyPage({
           </div>
         </header>
 
-        {/* Cover: Full-bleed image or video */}
-        {proj.cover && (
-          <section className="w-full rounded-[16px] overflow-hidden border border-line bg-surface" aria-label="Cover media">
-            {proj.cover.type === "video" ? (
-              <div className="max-w-xl mx-auto py-8">
-                <VideoLoop
-                  src={proj.cover.src}
-                  poster={proj.cover.poster}
-                  aspectRatio="aspect-[9/16]"
-                  alt={proj.cover.alt}
-                />
-              </div>
-            ) : (
-              <ResponsiveImage
-                src={proj.cover.src}
-                alt={proj.cover.alt}
-                width={proj.cover.width}
-                height={proj.cover.height}
-                aspectRatio="aspect-video"
-                priority
-              />
-            )}
+        {/* Cover: Full-bleed image or interactive video player */}
+        {proj.chapter === "ai-ads" ? (
+          <section className="w-full" aria-label="Video player">
+            <CaseStudyVideo
+              items={chapterProjects.map((p) => {
+                const v = p.media.find((m) => m.type === "video") || p.cover;
+                return {
+                  slug: p.slug,
+                  title: p.title,
+                  type: p.type,
+                  year: p.year,
+                  src: v.src,
+                  fullSrc: v.fullSrc,
+                  poster: v.poster || p.cover.src,
+                  width: v.width,
+                  height: v.height,
+                  alt: v.alt || p.title,
+                };
+              })}
+              initialIndex={Math.max(0, currentIndex)}
+            />
           </section>
+        ) : (
+          proj.cover && (
+            <section className="w-full rounded-[16px] overflow-hidden border border-line bg-surface" aria-label="Cover media">
+              {proj.cover.type === "video" ? (
+                <div className="max-w-xl mx-auto py-8">
+                  <VideoLoop
+                    src={proj.cover.src}
+                    poster={proj.cover.poster}
+                    aspectRatio="aspect-[9/16]"
+                    alt={proj.cover.alt}
+                  />
+                </div>
+              ) : (
+                <ResponsiveImage
+                  src={proj.cover.src}
+                  alt={proj.cover.alt}
+                  width={proj.cover.width}
+                  height={proj.cover.height}
+                  aspectRatio="aspect-video"
+                  priority
+                />
+              )}
+            </section>
+          )
         )}
 
         {/* Live link action button (if exists) */}
