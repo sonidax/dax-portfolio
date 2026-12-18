@@ -81,9 +81,11 @@ export function WorkIndex() {
                   <span className="text-small text-muted hidden sm:inline-block">
                     {proj.type}
                   </span>
-                  <span className="font-text tabular-nums text-small text-muted">
-                    {proj.year}
-                  </span>
+                  {proj.year !== undefined && (
+                    <span className="font-text tabular-nums text-small text-muted">
+                      {proj.year}
+                    </span>
+                  )}
                 </div>
               </TransitionLink>
             );

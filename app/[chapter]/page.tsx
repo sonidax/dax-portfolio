@@ -11,7 +11,6 @@ import { TransitionLink } from "@/components/layout/TransitionLink";
 import { WorldSetter } from "@/components/layout/WorldSetter";
 import { AdsGallery } from "@/components/media/AdsGallery";
 import { BrowserFrame } from "@/components/media/BrowserFrame";
-import { PhoneFrame } from "@/components/media/PhoneFrame";
 import { PlaceholderMedia } from "@/components/media/PlaceholderMedia";
 import { TrendlineDemo } from "@/components/trading/TrendlineDemo";
 
@@ -187,30 +186,36 @@ export default async function ChapterPage({
                 </div>
               )}
 
-              {/* 3. Digital Cards Gallery: Phone Frame Row */}
+              {/* 3. Digital Cards Gallery: Plain rounded frames at each card's own aspect ratio */}
               {copy.slug === "digital-cards" && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6 justify-items-center">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-end">
                   {projects.map((proj) => (
-                    <div key={proj.slug} className="flex flex-col items-center gap-4 w-full">
+                    <div key={proj.slug} className="flex flex-col items-start gap-4 w-full">
                       <Link
                         href={`/digital-cards/${proj.slug}/`}
-                        className="w-full flex justify-center focus-visible:outline-2 focus-visible:outline-accent"
+                        className="w-full max-w-[440px] rounded-[16px] border border-line-strong bg-surface/30 p-4 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3"
                       >
-                        <PhoneFrame
-                          imageSrc={proj.cover?.src}
-                          imageAlt={proj.cover?.alt || proj.title}
-                          className="w-full"
+                        <div
+                          className="w-full max-h-[420px] flex items-center justify-center"
+                          style={{ aspectRatio: `${proj.cover.width} / ${proj.cover.height}` }}
                         >
-                          <PlaceholderMedia
-                            aspectRatio="w-full h-full"
-                            label={proj.title}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={proj.cover.src}
+                            alt={proj.cover.alt}
+                            width={proj.cover.width}
+                            height={proj.cover.height}
+                            className="max-w-full max-h-full w-auto h-auto object-contain rounded-[12px]"
                           />
-                        </PhoneFrame>
+                        </div>
                       </Link>
-                      <div className="flex flex-col items-center gap-2 text-center w-full">
-                        <span className="font-display text-ui font-medium text-text">
+                      <div className="flex flex-col items-start gap-2 w-full">
+                        <Link
+                          href={`/digital-cards/${proj.slug}/`}
+                          className="font-display text-ui font-medium text-text hover:text-accent transition-colors duration-fast"
+                        >
                           {proj.title}
-                        </span>
+                        </Link>
                         {proj.kind === "demo" && (
                           <span className="text-[0.75rem] text-muted">
                             Demo design
@@ -220,7 +225,7 @@ export default async function ChapterPage({
                           href={proj.liveUrl || `/digital-cards/${proj.slug}/`}
                           external={Boolean(proj.liveUrl)}
                           variant="secondary"
-                          className="text-small min-h-[38px] px-4 mt-1"
+                          className="text-small min-h-[44px] px-5 mt-1"
                         >
                           Open live card
                         </Button>

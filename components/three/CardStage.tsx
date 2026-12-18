@@ -33,7 +33,7 @@ const emptySubscribe = () => () => {};
 
 export function CardStage({ className = "" }: { className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [activeId, setActiveId] = useState<string>(cards[0]?.id || "card-a");
+  const [activeId, setActiveId] = useState<string>(cards[0]?.id || "insurance");
   const [isIntersecting, setIsIntersecting] = useState<boolean>(true);
 
   // Use useSyncExternalStore for client-side capability check (no cascading render)
@@ -94,8 +94,8 @@ export function CardStage({ className = "" }: { className?: string }) {
       aria-label="3D business card interactive stage"
       className={`flex flex-col items-center gap-4 w-full max-w-[420px] mx-auto focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-4 rounded-[16px] ${className}`.trim()}
     >
-      {/* 3D Canvas Box (ratio 1.586 : 1) */}
-      <div className="aspect-[1.586/1] w-full rounded-[16px] border border-line-strong bg-transparent relative overflow-hidden select-none cursor-grab active:cursor-grabbing shadow-sm">
+      {/* 3D Canvas Box (framed for both landscape and portrait cards) */}
+      <div className="aspect-[1.2/1] w-full rounded-[16px] border border-line-strong bg-transparent relative overflow-hidden select-none cursor-grab active:cursor-grabbing">
         <Canvas
           frameloop={isIntersecting ? "always" : "never"}
           gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}

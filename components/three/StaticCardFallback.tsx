@@ -11,7 +11,7 @@ export interface StaticCardFallbackProps {
 
 export function StaticCardFallback({
   className = "",
-  initialId = cards[0]?.id || "card-a",
+  initialId = cards[0]?.id || "insurance",
 }: StaticCardFallbackProps) {
   const [activeId, setActiveId] = useState(initialId);
   const activeIndex = cards.findIndex((c) => c.id === activeId);
@@ -29,11 +29,6 @@ export function StaticCardFallback({
     }
   };
 
-  const displayLabel =
-    currentCard.label !== "TODO"
-      ? currentCard.label
-      : `Card ${String.fromCharCode(65 + activeIndex)}`;
-
   return (
     <div
       className={`flex flex-col items-center gap-4 w-full max-w-[420px] mx-auto ${className}`.trim()}
@@ -42,16 +37,16 @@ export function StaticCardFallback({
       role="region"
       aria-label="Interactive business card showcase"
     >
-      {/* Fallback card frame: ratio 1.586 : 1 */}
-      <div className="aspect-[1.586/1] w-full rounded-[16px] border border-line-strong bg-accent/20 flex flex-col items-center justify-center p-6 text-center select-none shadow-sm relative overflow-hidden transition-colors duration-fast">
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-accent/10 p-4">
-          <span className="font-display text-2xl md:text-3xl text-text font-bold tracking-wider">
-            Placeholder
-          </span>
-          <span className="text-small text-muted mt-2">
-            {displayLabel}
-          </span>
-        </div>
+      {/* Fallback card frame: matches stage proportions with own aspect ratio */}
+      <div className="aspect-[1.2/1] w-full rounded-[16px] border border-line-strong bg-transparent flex items-center justify-center p-6 select-none relative overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={currentCard.front}
+          alt={`${currentCard.label} digital business card, front`}
+          width={currentCard.width}
+          height={currentCard.height}
+          className="max-w-full max-h-full w-auto h-auto object-contain rounded-[16px]"
+        />
       </div>
 
       <CardSwitcher activeId={activeId} onSelect={setActiveId} />

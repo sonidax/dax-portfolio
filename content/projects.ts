@@ -16,7 +16,7 @@ export type Project = {
   chapter: Chapter;
   title: string;
   type: string;           // "AI ad", "Website", "Digital card", ...
-  year: number;
+  year?: number;
   summary: string;        // Dax's 2–3 lines
   role?: string;
   tools?: string[];
@@ -143,28 +143,28 @@ export const projects: Project[] = [
     order: 4,
   },
   {
-    slug: "Set-Earring",
+    slug: "UGC-Ad",
     chapter: "ai-ads",
-    title: "Set-Earring",
+    title: "UGC Ad",
     type: "AI ad",
     year: 2026,
     summary: "",
     cover: {
       type: "image",
-      src: "/media/ai-ads/Set-Earring-poster.webp",
+      src: "/media/ai-ads/UGC-Ad-poster.webp",
       width: 1280,
       height: 720,
-      alt: "Video: Set-Earring",
+      alt: "Video: UGC Ad",
     },
     media: [
       {
         type: "video",
-        src: "/media/ai-ads/Set-Earring.mp4",
-        fullSrc: "/media/ai-ads/Set-Earring-full.mp4",
-        poster: "/media/ai-ads/Set-Earring-poster.webp",
+        src: "/media/ai-ads/UGC-Ad.mp4",
+        fullSrc: "/media/ai-ads/UGC-Ad-full.mp4",
+        poster: "/media/ai-ads/UGC-Ad-poster.webp",
         width: 1280,
         height: 720,
-        alt: "Video: Set-Earring",
+        alt: "Video: UGC-Ad",
       },
     ],
     featured: true,
@@ -315,58 +315,74 @@ export const projects: Project[] = [
 
   // Digital business cards
   {
-    slug: "executive-card",
+    slug: "insurance-advisor-card",
     chapter: "digital-cards",
-    title: "[TODO] Executive Digital Card",
+    title: "Insurance advisor card, Gujarat",
     type: "Digital card",
-    year: 2025,
-    summary: "",
+    summary:
+      "A flip-card digital business card for a life and health insurance advisor. One tap opens WhatsApp with a ready message, starts a call, or shows the office on Google Maps. It lists her services and why clients choose her.",
     tools: [],
     cover: {
       type: "image",
-      src: "/media/digital-cards/executive-card.webp",
-      width: 800,
-      height: 1200,
-      alt: "Executive digital business card",
+      src: "/media/digital-cards/insurance-front.webp",
+      width: 500,
+      height: 291,
+      alt: "Digital business card for an insurance advisor in Gujarat, front",
     },
     media: [
       {
         type: "image",
-        src: "/media/digital-cards/executive-card.webp",
-        width: 800,
-        height: 1200,
-        alt: "Executive digital business card",
+        src: "/media/digital-cards/insurance-front.webp",
+        width: 500,
+        height: 291,
+        alt: "Digital business card for an insurance advisor in Gujarat, front",
+      },
+      {
+        type: "image",
+        src: "/media/digital-cards/insurance-back.webp",
+        width: 500,
+        height: 291,
+        alt: "Digital business card for an insurance advisor in Gujarat, back",
       },
     ],
+    liveUrl: "https://bussiness-card-nine.vercel.app/",
     kind: "real",
     featured: true,
     order: 5,
   },
   {
-    slug: "consultant-card",
+    slug: "real-estate-consultant-card",
     chapter: "digital-cards",
-    title: "[TODO] Consultant Demo Card",
+    title: "Real estate consultant card, Portugal",
     type: "Digital card",
-    year: 2025,
-    summary: "",
+    summary:
+      "A digital business card in Portuguese for a real estate consultant in Portugal. It flips to show her contact details, with WhatsApp, call, email and map buttons, and lists her services: buying and selling, rentals, valuations, and management.",
     tools: [],
     cover: {
       type: "image",
-      src: "/media/digital-cards/consultant-card.webp",
-      width: 800,
-      height: 1200,
-      alt: "Consultant digital business card design",
+      src: "/media/digital-cards/realestate-front.webp",
+      width: 500,
+      height: 640,
+      alt: "Digital business card for a real estate consultant in Portugal, front",
     },
     media: [
       {
         type: "image",
-        src: "/media/digital-cards/consultant-card.webp",
-        width: 800,
-        height: 1200,
-        alt: "Consultant digital business card design",
+        src: "/media/digital-cards/realestate-front.webp",
+        width: 500,
+        height: 640,
+        alt: "Digital business card for a real estate consultant in Portugal, front",
+      },
+      {
+        type: "image",
+        src: "/media/digital-cards/realestate-back.webp",
+        width: 500,
+        height: 640,
+        alt: "Digital business card for a real estate consultant in Portugal, back",
       },
     ],
-    kind: "demo",
+    liveUrl: "https://sonidax.netlify.app/",
+    kind: "real",
     featured: false,
     order: 6,
   },

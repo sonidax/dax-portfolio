@@ -125,10 +125,12 @@ export default async function CaseStudyPage({
                 <span className="text-text font-medium">{proj.role}</span>
               </div>
             )}
-            <div className="flex flex-col gap-1">
-              <span className="text-muted font-text tabular-nums uppercase text-[0.75rem]">Year</span>
-              <span className="font-text tabular-nums text-text">{proj.year}</span>
-            </div>
+            {proj.year !== undefined && (
+              <div className="flex flex-col gap-1">
+                <span className="text-muted font-text tabular-nums uppercase text-[0.75rem]">Year</span>
+                <span className="font-text tabular-nums text-text">{proj.year}</span>
+              </div>
+            )}
             <div className="flex flex-col gap-1">
               <span className="text-muted font-text tabular-nums uppercase text-[0.75rem]">Type</span>
               <span className="text-text">{proj.type}</span>

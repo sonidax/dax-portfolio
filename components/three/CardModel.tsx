@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useMemo, useEffect } from "react";
+import React, { useRef, useMemo, useEffect, useState } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { gsap } from "@/lib/motion";
@@ -9,6 +9,17 @@ import { CardItem } from "@/content/cards";
 export interface CardModelProps {
   card: CardItem;
   isReducedMotion: boolean;
+}
+
+const MAX_CARD_WIDTH = 3.2;
+const MAX_CARD_HEIGHT = 2.65;
+
+function getTargetDimensions(width: number, height: number): { w: number; h: number } {
+  const aspect = width / height;
+  if (MAX_CARD_WIDTH / aspect <= MAX_CARD_HEIGHT) {
+    return { w: MAX_CARD_WIDTH, h: MAX_CARD_WIDTH / aspect };
+  }
+  return { w: MAX_CARD_HEIGHT * aspect, h: MAX_CARD_HEIGHT };
 }
 
 function getCssColor(varName: string, fallback: string): string {
@@ -38,33 +49,23 @@ function createPlaceholderTexture(label: string, isBack: boolean): THREE.CanvasT
   const ctx = canvas.getContext("2d");
 
   if (ctx) {
-    // Surface fill from CSS token
     ctx.fillStyle = getCssColor("--surface", "oklch(0.21 0.050 158)");
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Border from CSS token
     ctx.strokeStyle = getCssColor("--line-strong", "oklch(0.55 0.060 158)");
     ctx.lineWidth = 14;
     ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
 
-    // Subtle inner hairline from CSS token
-    ctx.strokeStyle = getCssColor("--line", "oklch(0.32 0.055 158)");
-    ctx.lineWidth = 2;
-    ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
-
-    // Accent header text
     ctx.fillStyle = getCssColor("--accent", "oklch(0.80 0.170 158)");
     ctx.font = "italic 600 56px Georgia, serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("Placeholder", canvas.width / 2, canvas.height / 2 - 25);
 
-    // Subtitle
     ctx.fillStyle = getCssColor("--muted", "oklch(0.76 0.030 158)");
     ctx.font = "400 32px Georgia, serif";
-    const sub = label !== "TODO" ? label : "Vertex360";
     ctx.fillText(
-      `${sub} ${isBack ? "— Back" : "— Front"}`,
+      `${label} ${isBack ? "— Back" : "— Front"}`,
       canvas.width / 2,
       canvas.height / 2 + 40
     );
@@ -77,7 +78,7 @@ function createPlaceholderTexture(label: string, isBack: boolean): THREE.CanvasT
 
 export function CardModel({ card, isReducedMotion }: CardModelProps) {
   const groupRef = useRef<THREE.Group>(null);
-  const cardMeshRef = useRef<THREE.Mesh>(null);
+  const shapeGroupRef = useRef<THREE.Group>(null);
 
   const { pointer } = useThree();
 
@@ -88,18 +89,19 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
   const dragVelocityY = useRef(0);
   const flipAngle = useRef(0);
 
-  // 1.586 : 1 ratio rounded rectangle geometry
-  const cardWidth = 3.172;
-  const cardHeight = 2.0;
-  const radius = 0.08;
+  const initialDims = getTargetDimensions(card.width, card.height);
+  const dimsRef = useRef({ w: initialDims.w, h: initialDims.h });
+  const isFirstRender = useRef(true);
+  const transitionTl = useRef<gsap.core.Timeline | null>(null);
 
+  // Unit rounded rectangle geometry scaled dynamically per card
   const shape = useMemo(() => {
     const s = new THREE.Shape();
-    const x = -cardWidth / 2;
-    const y = -cardHeight / 2;
-    const w = cardWidth;
-    const h = cardHeight;
-    const r = radius;
+    const x = -0.5;
+    const y = -0.5;
+    const w = 1;
+    const h = 1;
+    const r = 0.055;
 
     s.moveTo(x + r, y);
     s.lineTo(x + w - r, y);
@@ -120,30 +122,109 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
       bevelEnabled: true,
       bevelSegments: 3,
       steps: 1,
-      bevelSize: 0.01,
-      bevelThickness: 0.01,
+      bevelSize: 0.008,
+      bevelThickness: 0.008,
     }),
     []
   );
 
-  // Textures
-  const frontTexture = useMemo(() => {
-    return createPlaceholderTexture(card.label, false);
-  }, [card.label]);
+  // Fallback placeholder textures while image textures load
+  const fallbackFront = useMemo(
+    () => createPlaceholderTexture(card.label, false),
+    [card.label]
+  );
+  const fallbackBack = useMemo(
+    () => createPlaceholderTexture(card.label, true),
+    [card.label]
+  );
 
-  const backTexture = useMemo(() => {
-    return createPlaceholderTexture(card.label, true);
-  }, [card.label]);
+  const [frontTexture, setFrontTexture] = useState<THREE.Texture>(fallbackFront);
+  const [backTexture, setBackTexture] = useState<THREE.Texture>(fallbackBack);
 
-  // Flip card around vertical axis (Y) over 600 ms on card change
   useEffect(() => {
+    let active = true;
+    const loader = new THREE.TextureLoader();
+
+    loader.load(
+      card.front,
+      (tex) => {
+        if (!active) {
+          tex.dispose();
+          return;
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        setFrontTexture(tex);
+      },
+      undefined,
+      () => {
+        if (active) setFrontTexture(fallbackFront);
+      }
+    );
+
+    loader.load(
+      card.back,
+      (tex) => {
+        if (!active) {
+          tex.dispose();
+          return;
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        setBackTexture(tex);
+      },
+      undefined,
+      () => {
+        if (active) setBackTexture(fallbackBack);
+      }
+    );
+
+    return () => {
+      active = false;
+    };
+  }, [card.front, card.back, fallbackFront, fallbackBack]);
+
+  // Ease shape change over 400 ms (instant with reduced motion), then flip 600 ms
+  useEffect(() => {
+    const target = getTargetDimensions(card.width, card.height);
+
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      dimsRef.current.w = target.w;
+      dimsRef.current.h = target.h;
+      return;
+    }
+
+    if (transitionTl.current) {
+      transitionTl.current.kill();
+    }
+
     const targetFlip = flipAngle.current + Math.PI * 2;
-    gsap.to(flipAngle, {
+    const tl = gsap.timeline();
+    transitionTl.current = tl;
+
+    if (isReducedMotion) {
+      dimsRef.current.w = target.w;
+      dimsRef.current.h = target.h;
+    } else {
+      tl.to(dimsRef.current, {
+        w: target.w,
+        h: target.h,
+        duration: 0.4,
+        ease: "power2.inOut",
+      });
+    }
+
+    tl.to(flipAngle, {
       current: targetFlip,
       duration: 0.6,
       ease: "power2.inOut",
     });
-  }, [card.id]);
+
+    return () => {
+      tl.kill();
+    };
+  }, [card.id, card.width, card.height, isReducedMotion]);
 
   // Pointer drag listeners on the window
   useEffect(() => {
@@ -171,7 +252,10 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
 
   useFrame((state) => {
     const group = groupRef.current;
-    if (!group) return;
+    const shapeGroup = shapeGroupRef.current;
+    if (!group || !shapeGroup) return;
+
+    shapeGroup.scale.set(dimsRef.current.w, dimsRef.current.h, 1);
 
     // 1. Idle float: ±4 px (~0.04 units) over 6 seconds
     if (!isReducedMotion) {
@@ -192,10 +276,8 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
     // 3. Inertia and spring back to rest
     if (!isDragging.current) {
       if (!isReducedMotion) {
-        // Apply inertia decay
         dragVelocityY.current *= 0.92;
         dragRotationY.current += dragVelocityY.current;
-        // Spring back to 0
         dragRotationY.current = THREE.MathUtils.lerp(
           dragRotationY.current,
           0,
@@ -224,35 +306,41 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
         dragVelocityY.current = 0;
       }}
     >
-      {/* 3D Extruded Card Body with Bevel */}
-      <mesh ref={cardMeshRef} castShadow receiveShadow>
-        <extrudeGeometry args={[shape, extrudeSettings]} />
-        <meshStandardMaterial
-          color={resolveCssColorToHex("--surface", "rgb(1, 31, 15)")}
-          roughness={0.25}
-          metalness={0.15}
-        />
-      </mesh>
+      <group ref={shapeGroupRef}>
+        {/* 3D Extruded Card Body with Bevel */}
+        <mesh castShadow receiveShadow>
+          <extrudeGeometry args={[shape, extrudeSettings]} />
+          <meshStandardMaterial
+            color={resolveCssColorToHex("--surface", "rgb(1, 31, 15)")}
+            roughness={0.25}
+            metalness={0.15}
+          />
+        </mesh>
 
-      {/* Front Face Texture Plate */}
-      <mesh position={[0, 0, 0.021]}>
-        <planeGeometry args={[cardWidth - 0.04, cardHeight - 0.04]} />
-        <meshStandardMaterial
-          map={frontTexture}
-          roughness={0.3}
-          metalness={0.1}
-        />
-      </mesh>
+        {/* Front Face Texture Plate */}
+        <mesh position={[0, 0, 0.029]}>
+          <planeGeometry args={[0.985, 0.985]} />
+          <meshStandardMaterial
+            map={frontTexture}
+            transparent
+            alphaTest={0.05}
+            roughness={0.3}
+            metalness={0.05}
+          />
+        </mesh>
 
-      {/* Back Face Texture Plate */}
-      <mesh position={[0, 0, -0.001]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[cardWidth - 0.04, cardHeight - 0.04]} />
-        <meshStandardMaterial
-          map={backTexture}
-          roughness={0.3}
-          metalness={0.1}
-        />
-      </mesh>
+        {/* Back Face Texture Plate */}
+        <mesh position={[0, 0, -0.009]} rotation={[0, Math.PI, 0]}>
+          <planeGeometry args={[0.985, 0.985]} />
+          <meshStandardMaterial
+            map={backTexture}
+            transparent
+            alphaTest={0.05}
+            roughness={0.3}
+            metalness={0.05}
+          />
+        </mesh>
+      </group>
     </group>
   );
 }

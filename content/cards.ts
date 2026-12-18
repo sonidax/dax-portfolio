@@ -5,37 +5,31 @@ export interface CardItem {
   label: string;
   front: string;
   back: string;
+  width: number;
+  height: number;
   kind: CardKind;
   liveUrl?: string;
 }
 
 export const cards: CardItem[] = [
   {
-    id: "card-a",
-    label: "TODO",
-    front: "/media/digital-cards/card-a-front.webp",
-    back: "/media/digital-cards/card-a-back.webp",
+    id: "insurance",
+    label: "Insurance advisor, Gujarat",
+    front: "/media/digital-cards/insurance-front.webp",
+    back: "/media/digital-cards/insurance-back.webp",
+    width: 500,
+    height: 291,
     kind: "real",
+    liveUrl: "https://bussiness-card-nine.vercel.app/",
   },
   {
-    id: "card-b",
-    label: "TODO",
-    front: "/media/digital-cards/card-b-front.webp",
-    back: "/media/digital-cards/card-b-back.webp",
+    id: "realestate",
+    label: "Real estate consultant, Portugal",
+    front: "/media/digital-cards/realestate-front.webp",
+    back: "/media/digital-cards/realestate-back.webp",
+    width: 500,
+    height: 640,
     kind: "real",
-  },
-  {
-    id: "card-c",
-    label: "TODO",
-    front: "/media/digital-cards/card-c-front.webp",
-    back: "/media/digital-cards/card-c-back.webp",
-    kind: "demo",
-  },
-  {
-    id: "card-d",
-    label: "TODO",
-    front: "/media/digital-cards/card-d-front.webp",
-    back: "/media/digital-cards/card-d-back.webp",
-    kind: "demo",
+    liveUrl: "https://sonidax.netlify.app/",
   },
 ];

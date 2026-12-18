@@ -1,7 +1,6 @@
+import Link from "next/link";
 import { homeCopy } from "@/content/copy/home";
 import { projectsByChapter } from "@/content/projects";
-import { PhoneFrame } from "@/components/media/PhoneFrame";
-import { PlaceholderMedia } from "@/components/media/PlaceholderMedia";
 import { Button } from "@/components/ui/Button";
 import { TransitionLink } from "@/components/layout/TransitionLink";
 
@@ -34,31 +33,49 @@ export function ChapterCards() {
         </p>
       </div>
 
-      {/* Row of phone-frame showcase cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 justify-items-center">
+      {/* Digital cards gallery: plain rounded frames at each card's own aspect ratio */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-end">
         {cardProjects.map((card) => (
-          <PhoneFrame
-            key={card.slug}
-            imageSrc={card.cover?.src}
-            imageAlt={card.cover?.alt || card.title}
-            className="w-full"
-          >
-            <PlaceholderMedia
-              aspectRatio="w-full h-full"
-              label={`Placeholder: ${card.title}`}
-            />
-          </PhoneFrame>
+          <div key={card.slug} className="flex flex-col items-start gap-4 w-full">
+            <Link
+              href={`/digital-cards/${card.slug}/`}
+              className="w-full max-w-[420px] rounded-[16px] border border-line-strong bg-surface/30 p-4 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3"
+            >
+              <div
+                className="w-full max-h-[380px] flex items-center justify-center"
+                style={{ aspectRatio: `${card.cover.width} / ${card.cover.height}` }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={card.cover.src}
+                  alt={card.cover.alt}
+                  width={card.cover.width}
+                  height={card.cover.height}
+                  className="max-w-full max-h-full w-auto h-auto object-contain rounded-[12px]"
+                />
+              </div>
+            </Link>
+
+            <div className="flex flex-col items-start gap-2">
+              <Link
+                href={`/digital-cards/${card.slug}/`}
+                className="font-display text-ui font-medium text-text hover:text-accent transition-colors duration-fast"
+              >
+                {card.title}
+              </Link>
+              {card.liveUrl && (
+                <Button
+                  href={card.liveUrl}
+                  external
+                  variant="secondary"
+                  className="text-small min-h-[44px] px-5"
+                >
+                  Open live card
+                </Button>
+              )}
+            </div>
+          </div>
         ))}
-        {/* Additional placeholders to reach 4 items if inventory has 2 */}
-        {cardProjects.length < 4 &&
-          Array.from({ length: 4 - cardProjects.length }).map((_, idx) => (
-            <PhoneFrame key={`card-placeholder-${idx}`} className="w-full">
-              <PlaceholderMedia
-                aspectRatio="w-full h-full"
-                label={`Placeholder: Digital card ${cardProjects.length + idx + 1}`}
-              />
-            </PhoneFrame>
-          ))}
       </div>
 
       {/* Chapter actions */}

@@ -89,9 +89,11 @@ export function SelectedWork() {
                 </span>
 
                 {/* Year */}
-                <span className="font-text tabular-nums text-small text-muted">
-                  {proj.year}
-                </span>
+                {proj.year !== undefined && (
+                  <span className="font-text tabular-nums text-small text-muted">
+                    {proj.year}
+                  </span>
+                )}
               </div>
             </TransitionLink>
           );
