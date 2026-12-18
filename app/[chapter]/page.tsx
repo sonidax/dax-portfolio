@@ -191,24 +191,50 @@ export default async function ChapterPage({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-end">
                   {projects.map((proj) => (
                     <div key={proj.slug} className="flex flex-col items-start gap-4 w-full">
-                      <Link
-                        href={`/digital-cards/${proj.slug}/`}
-                        className="w-full max-w-[440px] rounded-[16px] border border-line-strong bg-surface/30 p-4 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3"
-                      >
-                        <div
-                          className="w-full max-h-[420px] flex items-center justify-center"
-                          style={{ aspectRatio: `${proj.cover.width} / ${proj.cover.height}` }}
+                      <div className="relative w-full max-w-[440px] rounded-[16px] border border-line-strong bg-surface/30 p-4 flex items-center justify-center">
+                        <Link
+                          href={`/digital-cards/${proj.slug}/`}
+                          className="w-full flex items-center justify-center rounded-[12px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3"
                         >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={proj.cover.src}
-                            alt={proj.cover.alt}
-                            width={proj.cover.width}
-                            height={proj.cover.height}
-                            className="max-w-full max-h-full w-auto h-auto object-contain rounded-[12px]"
-                          />
-                        </div>
-                      </Link>
+                          <div
+                            className="w-full max-h-[420px] flex items-center justify-center"
+                            style={{ aspectRatio: `${proj.cover.width} / ${proj.cover.height}` }}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={proj.cover.src}
+                              alt={proj.cover.alt}
+                              width={proj.cover.width}
+                              height={proj.cover.height}
+                              className="max-w-full max-h-full w-auto h-auto object-contain rounded-[12px]"
+                            />
+                          </div>
+                        </Link>
+                        {proj.liveUrl && (
+                          <a
+                            href={proj.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Open live card"
+                            className="card-arrow-btn absolute bottom-3 right-3 z-10 w-11 h-11 rounded-full bg-accent text-accent-ink flex items-center justify-center focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3"
+                          >
+                            <svg
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <line x1="7" y1="17" x2="17" y2="7" />
+                              <polyline points="8 7 17 7 17 16" />
+                            </svg>
+                          </a>
+                        )}
+                      </div>
                       <div className="flex flex-col items-start gap-2 w-full">
                         <Link
                           href={`/digital-cards/${proj.slug}/`}
@@ -221,14 +247,16 @@ export default async function ChapterPage({
                             Demo design
                           </span>
                         )}
-                        <Button
-                          href={proj.liveUrl || `/digital-cards/${proj.slug}/`}
-                          external={Boolean(proj.liveUrl)}
-                          variant="secondary"
-                          className="text-small min-h-[44px] px-5 mt-1"
-                        >
-                          Open live card
-                        </Button>
+                        {proj.liveUrl && (
+                          <Button
+                            href={proj.liveUrl}
+                            external
+                            variant="secondary"
+                            className="text-small min-h-[44px] px-5 mt-1"
+                          >
+                            Open live card
+                          </Button>
+                        )}
                       </div>
                     </div>
                   ))}

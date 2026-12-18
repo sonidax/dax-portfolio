@@ -1,6 +1,7 @@
 "use client";
 
 import { cards, CardItem } from "@/content/cards";
+import { TextLink } from "@/components/ui/TextLink";
 
 export interface CardSwitcherProps {
   activeId: string;
@@ -14,9 +15,15 @@ export function CardSwitcher({
   className = "",
 }: CardSwitcherProps) {
   const activeCard = cards.find((c) => c.id === activeId) || cards[0];
+  const kindLabel =
+    activeCard.kind === "demo" ? "Demo design" : "Real client card";
+  const metaText =
+    activeCard.label === kindLabel
+      ? kindLabel
+      : `${activeCard.label} · ${kindLabel}`;
 
   return (
-    <div className={`flex flex-col items-center gap-2 w-full ${className}`.trim()}>
+    <div className={`flex flex-col items-center gap-3 w-full ${className}`.trim()}>
       {/* Switcher Buttons */}
       <div
         role="tablist"
@@ -49,11 +56,16 @@ export function CardSwitcher({
         })}
       </div>
 
-      {/* Demo design label when active card kind is demo */}
-      {activeCard.kind === "demo" && (
-        <span className="text-small text-muted italic select-none">
-          Demo design
-        </span>
+      {/* Card label and kind */}
+      <p className="text-small text-muted text-center select-none">
+        {metaText}
+      </p>
+
+      {/* Keyboard and screen-reader accessible live link */}
+      {activeCard.liveUrl && (
+        <TextLink href={activeCard.liveUrl} external className="text-small">
+          Open live card
+        </TextLink>
       )}
     </div>
   );

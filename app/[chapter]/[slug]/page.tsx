@@ -144,7 +144,7 @@ export default async function CaseStudyPage({
           </div>
         </header>
 
-        {/* Cover: Full-bleed image or interactive video player */}
+        {/* Cover: Full-bleed image, interactive video player, or digital card front & back */}
         {proj.chapter === "ai-ads" ? (
           <section className="w-full" aria-label="Video player">
             <CaseStudyVideo
@@ -165,6 +165,29 @@ export default async function CaseStudyPage({
               })}
               initialIndex={Math.max(0, currentIndex)}
             />
+          </section>
+        ) : proj.chapter === "digital-cards" ? (
+          <section className="grid grid-cols-1 sm:grid-cols-2 gap-8 items-start" aria-label="Card front and back">
+            {(proj.media.length > 0 ? proj.media : [proj.cover]).map((item, idx) => (
+              <div
+                key={idx}
+                className="w-full rounded-[16px] border border-line-strong bg-surface/30 p-6 flex items-center justify-center"
+              >
+                <div
+                  className="w-full max-h-[460px] flex items-center justify-center"
+                  style={{ aspectRatio: `${item.width} / ${item.height}` }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    width={item.width}
+                    height={item.height}
+                    className="max-w-full max-h-full w-auto h-auto object-contain rounded-[12px]"
+                  />
+                </div>
+              </div>
+            ))}
           </section>
         ) : (
           proj.cover && (
@@ -196,13 +219,13 @@ export default async function CaseStudyPage({
         {proj.liveUrl && (
           <div className="flex items-center gap-4">
             <Button href={proj.liveUrl} external variant="primary">
-              Open live site ↗
+              {proj.chapter === "digital-cards" ? "Open live card" : "Open live site"}
             </Button>
           </div>
         )}
 
         {/* Additional Media items */}
-        {proj.media && proj.media.length > 1 && (
+        {proj.chapter !== "digital-cards" && proj.media && proj.media.length > 1 && (
           <section className="flex flex-col gap-6 pt-6" aria-label="Project media gallery">
             <h2 className="font-display italic text-h3 text-text font-normal">
               Gallery

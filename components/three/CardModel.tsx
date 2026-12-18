@@ -2,7 +2,7 @@
 
 import React, { useRef, useMemo, useEffect, useState } from "react";
 import * as THREE from "three";
-import { useFrame, useThree } from "@react-three/fiber";
+import { ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { gsap } from "@/lib/motion";
 import { CardItem } from "@/content/cards";
 
@@ -76,9 +76,58 @@ function createPlaceholderTexture(label: string, isBack: boolean): THREE.CanvasT
   return texture;
 }
 
+function createArrowHotspotTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    ctx.clearRect(0, 0, size, size);
+
+    // Circle background in --accent
+    ctx.fillStyle = resolveCssColorToHex("--accent", "rgb(110, 231, 183)");
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2 - 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Diagonal up-right arrow in --accent-ink
+    ctx.strokeStyle = resolveCssColorToHex("--accent-ink", "rgb(1, 31, 15)");
+    ctx.lineWidth = 18;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    const lo = size * 0.34;
+    const hi = size * 0.66;
+    const head = size * 0.22;
+
+    ctx.beginPath();
+    ctx.moveTo(lo, hi);
+    ctx.lineTo(hi, lo);
+    ctx.moveTo(hi - head, lo);
+    ctx.lineTo(hi, lo);
+    ctx.lineTo(hi, lo + head);
+    ctx.stroke();
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export function CardModel({ card, isReducedMotion }: CardModelProps) {
   const groupRef = useRef<THREE.Group>(null);
   const shapeGroupRef = useRef<THREE.Group>(null);
+
+  const frontHotspotRef = useRef<THREE.Group>(null);
+  const frontVisualRef = useRef<THREE.Mesh>(null);
+  const frontHitRef = useRef<THREE.Mesh>(null);
+
+  const backHotspotRef = useRef<THREE.Group>(null);
+  const backVisualRef = useRef<THREE.Mesh>(null);
+  const backHitRef = useRef<THREE.Mesh>(null);
 
   const { pointer } = useThree();
 
@@ -88,6 +137,9 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
   const dragRotationY = useRef(0);
   const dragVelocityY = useRef(0);
   const flipAngle = useRef(0);
+
+  // Hotspot click vs drag gesture tracking
+  const hotspotDownRef = useRef<{ x: number; y: number; time: number } | null>(null);
 
   const initialDims = getTargetDimensions(card.width, card.height);
   const dimsRef = useRef({ w: initialDims.w, h: initialDims.h });
@@ -140,6 +192,37 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
 
   const [frontTexture, setFrontTexture] = useState<THREE.Texture>(fallbackFront);
   const [backTexture, setBackTexture] = useState<THREE.Texture>(fallbackBack);
+  const [arrowTexture, setArrowTexture] = useState<THREE.CanvasTexture>(() =>
+    createArrowHotspotTexture()
+  );
+
+  // Rebuild arrow hotspot texture when theme or world CSS variables change
+  useEffect(() => {
+    const rebuild = () => {
+      setArrowTexture((prev) => {
+        prev.dispose();
+        return createArrowHotspotTexture();
+      });
+    };
+
+    const observer = new MutationObserver(() => {
+      rebuild();
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "data-world", "style", "class"],
+    });
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      arrowTexture.dispose();
+    };
+  }, [arrowTexture]);
 
   useEffect(() => {
     let active = true;
@@ -247,15 +330,83 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      document.body.style.cursor = "";
     };
   }, []);
+
+  const handleHotspotOver = (visual: THREE.Mesh | null) => {
+    document.body.style.cursor = "pointer";
+    if (!visual || isReducedMotion) return;
+    gsap.to(visual.scale, {
+      x: 1.12,
+      y: 1.12,
+      duration: 0.2,
+      ease: "power2.out",
+      overwrite: "auto",
+    });
+  };
+
+  const handleHotspotOut = (visual: THREE.Mesh | null) => {
+    document.body.style.cursor = "";
+    if (!visual) return;
+    if (isReducedMotion) {
+      visual.scale.set(1, 1, 1);
+      return;
+    }
+    gsap.to(visual.scale, {
+      x: 1,
+      y: 1,
+      duration: 0.2,
+      ease: "power2.out",
+      overwrite: "auto",
+    });
+  };
+
+  const handleHotspotPointerDown = (e: ThreeEvent<PointerEvent>) => {
+    hotspotDownRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      time: performance.now(),
+    };
+  };
+
+  const handleHotspotPointerUp = (e: ThreeEvent<PointerEvent>) => {
+    const down = hotspotDownRef.current;
+    hotspotDownRef.current = null;
+    if (!down || !card.liveUrl) return;
+
+    const dist = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    const elapsed = performance.now() - down.time;
+    if (dist < 6 && elapsed < 400) {
+      e.stopPropagation();
+      window.open(card.liveUrl, "_blank", "noopener,noreferrer");
+    }
+  };
 
   useFrame((state) => {
     const group = groupRef.current;
     const shapeGroup = shapeGroupRef.current;
     if (!group || !shapeGroup) return;
 
-    shapeGroup.scale.set(dimsRef.current.w, dimsRef.current.h, 1);
+    const currW = dimsRef.current.w;
+    const currH = dimsRef.current.h;
+    shapeGroup.scale.set(currW, currH, 1);
+
+    // Position front and back bottom-right arrow hotspots without stretching
+    const shorter = Math.min(currW, currH);
+    const diameter = shorter * 0.12;
+    const radius = diameter / 2;
+    const inset = shorter * 0.06;
+    const offsetX = currW / 2 - inset - radius;
+    const offsetY = -currH / 2 + inset + radius;
+    const hitDiameter = Math.max(diameter, 0.55);
+
+    if (frontHotspotRef.current) {
+      frontHotspotRef.current.position.set(offsetX, offsetY, 0.032);
+    }
+    if (backHotspotRef.current) {
+      backHotspotRef.current.position.set(-offsetX, offsetY, -0.012);
+    }
 
     // 1. Idle float: ±4 px (~0.04 units) over 6 seconds
     if (!isReducedMotion) {
@@ -295,7 +446,16 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
       targetTiltY + flipAngle.current + dragRotationY.current,
       0.15
     );
+
+    // Update hotspot plane sizes cleanly via parent group scale or mesh size
+    void hitDiameter;
   });
+
+  // Compute current card's hotspot dimensions for JSX geometry args
+  const targetDims = getTargetDimensions(card.width, card.height);
+  const shorterSide = Math.min(targetDims.w, targetDims.h);
+  const hotspotDiameter = shorterSide * 0.12;
+  const hitDiameter = Math.max(hotspotDiameter, 0.55);
 
   return (
     <group
@@ -341,6 +501,73 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
           />
         </mesh>
       </group>
+
+      {/* Arrow Hotspots (only when card has a liveUrl) */}
+      {card.liveUrl && (
+        <>
+          {/* Front Face Bottom-Right Hotspot */}
+          <group ref={frontHotspotRef}>
+            <mesh ref={frontVisualRef} castShadow={false} receiveShadow={false}>
+              <planeGeometry args={[hotspotDiameter, hotspotDiameter]} />
+              <meshBasicMaterial
+                map={arrowTexture}
+                transparent
+                toneMapped={false}
+              />
+            </mesh>
+            <mesh
+              ref={frontHitRef}
+              position={[0, 0, 0.002]}
+              castShadow={false}
+              receiveShadow={false}
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                handleHotspotOver(frontVisualRef.current);
+              }}
+              onPointerOut={(e) => {
+                e.stopPropagation();
+                handleHotspotOut(frontVisualRef.current);
+              }}
+              onPointerDown={handleHotspotPointerDown}
+              onPointerUp={handleHotspotPointerUp}
+            >
+              <planeGeometry args={[hitDiameter, hitDiameter]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+          </group>
+
+          {/* Back Face Bottom-Right Hotspot (mirrored in local X, rotated Y by PI) */}
+          <group ref={backHotspotRef} rotation={[0, Math.PI, 0]}>
+            <mesh ref={backVisualRef} castShadow={false} receiveShadow={false}>
+              <planeGeometry args={[hotspotDiameter, hotspotDiameter]} />
+              <meshBasicMaterial
+                map={arrowTexture}
+                transparent
+                toneMapped={false}
+              />
+            </mesh>
+            <mesh
+              ref={backHitRef}
+              position={[0, 0, 0.002]}
+              castShadow={false}
+              receiveShadow={false}
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                handleHotspotOver(backVisualRef.current);
+              }}
+              onPointerOut={(e) => {
+                e.stopPropagation();
+                handleHotspotOut(backVisualRef.current);
+              }}
+              onPointerDown={handleHotspotPointerDown}
+              onPointerUp={handleHotspotPointerUp}
+            >
+              <planeGeometry args={[hitDiameter, hitDiameter]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+          </group>
+        </>
+      )}
     </group>
   );
 }

@@ -39,14 +39,43 @@ export function StaticCardFallback({
     >
       {/* Fallback card frame: matches stage proportions with own aspect ratio */}
       <div className="aspect-[1.2/1] w-full rounded-[16px] border border-line-strong bg-transparent flex items-center justify-center p-6 select-none relative overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={currentCard.front}
-          alt={`${currentCard.label} digital business card, front`}
-          width={currentCard.width}
-          height={currentCard.height}
-          className="max-w-full max-h-full w-auto h-auto object-contain rounded-[16px]"
-        />
+        <div
+          className="relative max-w-full max-h-full flex items-center justify-center"
+          style={{ aspectRatio: `${currentCard.width} / ${currentCard.height}` }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={currentCard.front}
+            alt={`${currentCard.label} digital business card, front`}
+            width={currentCard.width}
+            height={currentCard.height}
+            className="max-w-full max-h-full w-auto h-auto object-contain rounded-[16px]"
+          />
+          {currentCard.liveUrl && (
+            <a
+              href={currentCard.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open live card"
+              className="card-arrow-btn absolute bottom-2 right-2 w-11 h-11 rounded-full bg-accent text-accent-ink flex items-center justify-center focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-3"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="7" y1="17" x2="17" y2="7" />
+                <polyline points="8 7 17 7 17 16" />
+              </svg>
+            </a>
+          )}
+        </div>
       </div>
 
       <CardSwitcher activeId={activeId} onSelect={setActiveId} />

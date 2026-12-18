@@ -202,3 +202,20 @@ h2 {
   justify-content: center !important;
   transform: none !important;
 }
+
+/* --------------------------------------------------
+   Digital Card Live Arrow Button
+   -------------------------------------------------- */
+.card-arrow-btn {
+  transition: transform 200ms var(--ease-out);
+}
+
+.card-arrow-btn:hover {
+  transform: scale(1.12);
+}
+
+[data-motion="reduced"] .card-arrow-btn,
+[data-motion="reduced"] .card-arrow-btn:hover {
+  transition: none;
+  transform: none;
+}
