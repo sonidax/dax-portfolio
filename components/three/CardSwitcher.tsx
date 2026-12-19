@@ -17,10 +17,6 @@ export function CardSwitcher({
   const activeCard = cards.find((c) => c.id === activeId) || cards[0];
   const kindLabel =
     activeCard.kind === "demo" ? "Demo design" : "Real client card";
-  const metaText =
-    activeCard.label === kindLabel
-      ? kindLabel
-      : `${activeCard.label} · ${kindLabel}`;
 
   return (
     <div className={`flex flex-col items-center gap-3 w-full ${className}`.trim()}>
@@ -56,10 +52,11 @@ export function CardSwitcher({
         })}
       </div>
 
-      {/* Card label and kind */}
-      <p className="text-small text-muted text-center select-none">
-        {metaText}
-      </p>
+      {/* Card label and kind (two lines, no middle dot) */}
+      <div className="flex flex-col items-center text-small text-muted text-center select-none">
+        <span>{activeCard.label}</span>
+        {activeCard.label !== kindLabel && <span>{kindLabel}</span>}
+      </div>
 
       {/* Keyboard and screen-reader accessible live link */}
       {activeCard.liveUrl && (

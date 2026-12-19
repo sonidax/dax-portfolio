@@ -11,8 +11,8 @@ export interface CardModelProps {
   isReducedMotion: boolean;
 }
 
-const MAX_CARD_WIDTH = 3.2;
-const MAX_CARD_HEIGHT = 2.65;
+const MAX_CARD_WIDTH = 3.58;
+const MAX_CARD_HEIGHT = 3.17;
 
 function getTargetDimensions(width: number, height: number): { w: number; h: number } {
   const aspect = width / height;
@@ -129,7 +129,8 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
   const backVisualRef = useRef<THREE.Mesh>(null);
   const backHitRef = useRef<THREE.Mesh>(null);
 
-  const { pointer } = useThree();
+  const { pointer, gl } = useThree();
+  const maxAnisotropy = gl.capabilities.getMaxAnisotropy();
 
   // Drag and rotation physics state
   const isDragging = useRef(false);
@@ -236,7 +237,11 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
           return;
         }
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 4;
+        tex.anisotropy = maxAnisotropy;
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.needsUpdate = true;
         setFrontTexture(tex);
       },
       undefined,
@@ -253,7 +258,11 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
           return;
         }
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 4;
+        tex.anisotropy = maxAnisotropy;
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.needsUpdate = true;
         setBackTexture(tex);
       },
       undefined,
@@ -265,7 +274,7 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
     return () => {
       active = false;
     };
-  }, [card.front, card.back, fallbackFront, fallbackBack]);
+  }, [card.front, card.back, fallbackFront, fallbackBack, maxAnisotropy]);
 
   // Ease shape change over 400 ms (instant with reduced motion), then flip 600 ms
   useEffect(() => {
@@ -482,10 +491,15 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
           <planeGeometry args={[0.985, 0.985]} />
           <meshStandardMaterial
             map={frontTexture}
+            emissive="white"
+            emissiveMap={frontTexture}
+            emissiveIntensity={0.85}
             transparent
             alphaTest={0.05}
-            roughness={0.3}
+            toneMapped={false}
+            roughness={0.4}
             metalness={0.05}
+            envMapIntensity={0.35}
           />
         </mesh>
 
@@ -494,10 +508,15 @@ export function CardModel({ card, isReducedMotion }: CardModelProps) {
           <planeGeometry args={[0.985, 0.985]} />
           <meshStandardMaterial
             map={backTexture}
+            emissive="white"
+            emissiveMap={backTexture}
+            emissiveIntensity={0.85}
             transparent
             alphaTest={0.05}
-            roughness={0.3}
+            toneMapped={false}
+            roughness={0.4}
             metalness={0.05}
+            envMapIntensity={0.35}
           />
         </mesh>
       </group>
